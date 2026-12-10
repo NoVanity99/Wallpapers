@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Wallpaper Selector</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Wallpaper Selector</h1>
+  <nav>
+    <button id="tab-browse" class="tab active">Wallpapers</button>
+    <button id="tab-settings" class="tab">Settings</button>
+  </nav>
+  <input id="search" type="search" placeholder="Search wallpapers" aria-label="Search wallpapers">
+</header>
+<div id="banner" hidden></div>
+
+<main id="browse">
+  <section id="list">
+    <div id="chips"></div>
+    <div id="grid"></div>
+    <p id="empty" hidden>No wallpapers match your search.</p>
+  </section>
+  <aside id="detail">
+    <div id="preview-box"><canvas id="preview"></canvas></div>
+    <h2 id="d-name"></h2>
+    <p id="d-meta"></p>
+    <p id="d-desc"></p>
+    <button id="d-set" class="primary"></button>
+    <label class="switch-row" id="d-touch-row">
+      <span><b>React to the mouse</b><small id="d-touch-hint"></small></span>
+      <input type="checkbox" id="d-touch">
+    </label>
+    <div class="section-head"><h3>Customize</h3><button id="d-reset" class="link">Reset</button></div>
+    <div id="d-colors"></div>
+    <div id="d-sliders"></div>
+  </aside>
+</main>
+
+<main id="settings" hidden>
+  <div class="settings-col">
+    <label class="switch-row"><span><b>Show animated wallpaper</b><small>Turn off to get your normal desktop picture back.</small></span><input type="checkbox" id="s-enabled"></label>
+    <label class="switch-row"><span><b>React to the mouse</b><small>Turn off to make every wallpaper ignore the mouse. Each wallpaper also has its own switch.</small></span><input type="checkbox" id="s-mouse"></label>
+    <div class="slider-row"><span><b>Animation speed</b><output id="s-speed-out"></output></span><input type="range" id="s-speed" min="0.25" max="2" step="0.05"></div>
+    <div class="switch-row"><span><b>Frame rate limit</b><small>30 fps uses roughly half the power of 60 fps.</small></span>
+      <span class="choice"><button data-fps="30">30 fps</button><button data-fps="60">60 fps</button></span></div>
+    <label class="switch-row"><span><b>Freeze on battery</b><small>Stops the animation while the computer runs on battery. The wallpaper always stops drawing while the screen is locked.</small></span><input type="checkbox" id="s-battery"></label>
+    <label class="switch-row"><span><b>Start with the computer</b><small>Opens quietly in the background when you sign in.</small></span><input type="checkbox" id="s-login"></label>
+    <div class="switch-row"><span><b>Updates</b><small id="s-update-text"></small></span>
+      <span><button id="s-update-check">Check</button> <button id="s-update-open" class="primary" hidden>Download</button></span></div>
+    <p class="about">The wallpaper keeps running when you close this window. Use the Wallpaper Selector icon in the
+      <span id="tray-word">system tray</span> to open it again or to quit. No ads, no tracking.</p>
+  </div>
+</main>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

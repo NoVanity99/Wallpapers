@@ -70,6 +70,7 @@ class LiveWallpaperService : WallpaperService() {
             val s = app.settings.read()
             renderer.fps = s.fps
             renderer.speed = s.speed
+            renderer.touchEnabled = s.touchEnabled
             val powerSave = (getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode
             renderer.setAnimate(!(s.batterySaver && (lowBattery || powerSave)))
 

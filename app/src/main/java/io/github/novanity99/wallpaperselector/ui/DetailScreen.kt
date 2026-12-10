@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -93,7 +94,7 @@ fun DetailScreen(item: WallpaperItem, settings: SettingsState, onBack: () -> Uni
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Thumbnail(item.entry, Modifier.fillMaxSize())
         if (shownDef != null) {
-            LivePreview(shownDef, Modifier.fillMaxSize(), interactive = true, fps = settings.fps, speed = settings.speed)
+            LivePreview(shownDef, Modifier.fillMaxSize(), interactive = settings.touchEnabled, fps = settings.fps, speed = settings.speed)
         }
 
         val overlayButton = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White)
@@ -177,6 +178,24 @@ fun DetailScreen(item: WallpaperItem, settings: SettingsState, onBack: () -> Uni
                             }
                             if (item.downloaded) {
                                 IconButton(onClick = { askDelete = true }) { Icon(Icons.Rounded.Delete, "Delete download") }
+                            }
+                        }
+                        if (item.entry.interactive && def != null) {
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("React to touch", style = MaterialTheme.typography.bodyLarge)
+                                    Text(
+                                        if (!settings.touchEnabled) "Turned off for all wallpapers in Settings."
+                                        else if (custom.touch) "On: taps and swipes move this wallpaper."
+                                        else "Off: this wallpaper ignores taps and swipes.",
+                                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Switch(
+                                    checked = custom.touch && settings.touchEnabled,
+                                    enabled = settings.touchEnabled,
+                                    onCheckedChange = { context.app.settings.setCustom(item.entry.id, custom.copy(touch = it)) },
+                                )
                             }
                         }
                         if (def != null) {

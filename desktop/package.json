@@ -1,0 +1,86 @@
+{
+  "name": "wallpaper-selector-desktop",
+  "productName": "Wallpaper Selector",
+  "version": "1.0.0",
+  "description": "Animated desktop wallpapers for Windows and macOS",
+  "author": "NoVanity99",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.novanity99.wallpaperselector.desktop",
+    "productName": "Wallpaper Selector",
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!smoke-out/**",
+      "!node_modules/koffi/{src,vendor,doc}/**",
+      "!node_modules/koffi/build/koffi/{darwin,freebsd,linux,musl,openbsd}*/**"
+    ],
+    "extraResources": [
+      {
+        "from": "../catalog",
+        "to": "catalog"
+      },
+      {
+        "from": "../app/src/main/assets/shader_header.glsl",
+        "to": "shaders/shader_header.glsl"
+      },
+      {
+        "from": "../app/src/main/assets/shader_footer.glsl",
+        "to": "shaders/shader_footer.glsl"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "WallpaperSelector-Windows-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Wallpaper Selector"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "artifactName": "WallpaperSelector-macOS-${arch}.dmg",
+      "files": [
+        "!node_modules/koffi/**"
+      ]
+    },
+    "linux": {
+      "target": "dir",
+      "files": [
+        "!node_modules/koffi/**"
+      ]
+    }
+  }
+}

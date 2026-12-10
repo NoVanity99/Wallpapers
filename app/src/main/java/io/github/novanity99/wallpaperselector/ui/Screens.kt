@@ -251,6 +251,12 @@ fun SettingsScreen(settings: SettingsState) {
                 trailing = { Switch(checked = settings.batterySaver, onCheckedChange = store::setBatterySaver) },
             )
             SettingBlock(
+                "Touch reactions",
+                "Turn off to make every wallpaper ignore taps and swipes. " +
+                    "Each wallpaper also has its own switch on its page.",
+                trailing = { Switch(checked = settings.touchEnabled, onCheckedChange = store::setTouchEnabled) },
+            )
+            SettingBlock(
                 "Live previews in lists",
                 "Turn off to show still thumbnails in the grid instead.",
                 trailing = { Switch(checked = settings.livePreviews, onCheckedChange = store::setLivePreviews) },

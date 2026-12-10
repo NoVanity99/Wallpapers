@@ -1,6 +1,6 @@
-name: Build APK
+name: Build
 
-# Every push builds a signed release APK and publishes it as a GitHub Release.
+# Every push builds the Android APK and the Windows and macOS apps, and publishes them as a GitHub Release.
 on:
   push:
     branches: ['**']
@@ -13,12 +13,13 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  VERSION_CODE: ${{ github.run_number }}
+  VERSION_NAME: 1.0.${{ github.run_number }}
+
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
-    env:
-      VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v7
 
@@ -64,6 +65,75 @@ jobs:
           name: WallpaperSelector-apk
           path: WallpaperSelector.apk
 
+  # The Windows and macOS apps (desktop/). Each is started once on the build machine as a self-test.
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            app: dist/win-unpacked/Wallpaper Selector.exe
+          - os: macos-latest
+            name: macos
+            app: dist/mac-arm64/Wallpaper Selector.app/Contents/MacOS/Wallpaper Selector
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci
+
+      - name: Build the app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --publish never -c.extraMetadata.version="$VERSION_NAME"
+
+      - name: Self-test (start the app, compile every wallpaper, look for it on the desktop)
+        timeout-minutes: 6
+        run: |
+          code=0
+          "${{ matrix.app }}" --smoke-test --smoke-out=smoke-out || code=$?
+          result="$(tr -d '\n' < smoke-out/result.json 2>/dev/null || echo 'no result written')"
+          echo "::notice title=Self-test ${{ matrix.name }}::$result"
+          exit $code
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: self-test-${{ matrix.name }}
+          path: desktop/smoke-out
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: WallpaperSelector-${{ matrix.name }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    needs: [android, desktop]
+    # The phone app is released even if a desktop build failed.
+    if: ${{ !cancelled() && needs.android.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: WallpaperSelector-*
+          merge-multiple: true
+          path: files
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -74,8 +144,16 @@ jobs:
           else
             kind="--prerelease"
           fi
-          gh release create "v$VERSION_NAME" WallpaperSelector.apk \
+          ls -l files
+          gh release create "v$VERSION_NAME" files/* \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Wallpaper Selector $VERSION_NAME" \
-            --notes "Built from \`${GITHUB_SHA::7}\` on \`${{ github.ref_name }}\`. Download **WallpaperSelector.apk** below and open it on your phone to install or update." \
+            --notes "Built from \`${GITHUB_SHA::7}\` on \`${{ github.ref_name }}\`.
+
+          - **Android:** WallpaperSelector.apk – open it on your phone to install or update.
+          - **Windows:** WallpaperSelector-Windows-Setup.exe
+          - **Mac:** WallpaperSelector-macOS-arm64.dmg (Apple Silicon: M1 and newer) or WallpaperSelector-macOS-x64.dmg (Intel)
+
+          The desktop apps are not code-signed; the README explains how to open them the first time." \
             $kind

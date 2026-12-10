@@ -24,6 +24,9 @@ class RenderThread(name: String, header: String, footer: String) {
     @Volatile var fps = 60
     @Volatile var speed = 1f
     @Volatile var offset = 0.5f
+    var touchEnabled: Boolean
+        get() = renderer.touchEnabled
+        set(v) { renderer.touchEnabled = v }
 
     // Everything below is only touched on the render thread.
     private var choreographer: Choreographer? = null

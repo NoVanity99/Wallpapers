@@ -1,6 +1,6 @@
 # Wallpaper Selector
 
-An Android app for browsing, downloading, previewing and setting animated (live) wallpapers.
+An Android app for browsing, downloading, previewing and setting animated (live) wallpapers, plus a [Windows and Mac version](#windows-and-mac) that plays the same wallpapers on the desktop.
 Every wallpaper is a small OpenGL ES shader, so it stays a few kilobytes, loops forever and is sharp at any resolution.
 
 - 50 original wallpapers in six categories (Abstract, Space, Nature, Neon/Cyber, Minimal, Retro), at least eight in each; most react to touch
@@ -30,12 +30,39 @@ To update later, open **Settings → Check** in the app (it also checks by itsel
 | | |
 |---|---|
 | **Browse** | All wallpapers grouped by category. Pull down to refresh the catalog. |
-| **A wallpaper** | Full-screen live preview. Touch the preview to play with it; the eye button hides the panel. **Download** saves it for offline use, **Set as Wallpaper** asks Home / Lock / Both and then opens Android's own preview, where you tap **Set wallpaper**. |
+| **A wallpaper** | Full-screen live preview. Touch the preview to play with it; the eye button hides the panel. The **React to touch** switch turns touch reactions off for just this wallpaper. **Download** saves it for offline use, **Set as Wallpaper** asks Home / Lock / Both and then opens Android's own preview, where you tap **Set wallpaper**. |
 | **Customize** | On a wallpaper's screen. Turn touch reactions off, change its four colours, speed, the sliders specific to that wallpaper (zoom, density, amount…), brightness, contrast, saturation, dark corners and sharpness. Changes are saved per wallpaper and apply live, including to the wallpaper already on your home screen. **Reset** puts it back as designed. |
 | **My Wallpapers** | Everything stored on the phone (built-in and downloaded), with delete. |
-| **Settings** | App updates, animation speed, frame rate limit, battery saver, live previews in lists, theme. |
+| **Settings** | App updates, touch reactions on/off for all wallpapers, animation speed, frame rate limit, battery saver, live previews in lists, theme. |
 
 The wallpaper only draws while it is actually visible. It stops when the screen is off or an app covers it. With battery saver on (the default) it also freezes at 15% battery or when Android's Battery Saver is active.
+
+## Windows and Mac
+
+The `desktop/` folder is a desktop version of the app. It draws the same 50 wallpapers behind your desktop icons, on every monitor.
+
+**Install**
+
+1. Open **https://github.com/NoVanity99/Wallpapers/releases/latest**
+2. Download the file for your computer:
+   - Windows 10/11: **WallpaperSelector-Windows-Setup.exe**
+   - Mac with Apple Silicon (M1 and newer): **WallpaperSelector-macOS-arm64.dmg**
+   - Mac with an Intel processor: **WallpaperSelector-macOS-x64.dmg**
+3. Open it. The apps are not code-signed (that needs paid certificates), so the system warns you the first time:
+   - **Windows:** on the blue "Windows protected your PC" box, click **More info → Run anyway**.
+   - **Mac:** drag the app into Applications and open it. When macOS refuses, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. If it says the app "is damaged", run `xattr -cr "/Applications/Wallpaper Selector.app"` in Terminal once and open it again.
+
+**Use**
+
+- Pick a wallpaper in the window and click **Set as wallpaper** (or double-click its card). It appears behind the desktop icons at once.
+- **React to the mouse** on each wallpaper turns its mouse reactions off; **Settings** has the same switch for all wallpapers. On the desktop the mouse pointer plays the part of your finger.
+- **Customize** is the same as on the phone: four colours, speed, the wallpaper's own sliders, brightness, contrast, saturation, dark corners and sharpness.
+- **Settings:** wallpaper on/off, animation speed, 30/60 fps, freeze on battery, start with the computer, check for updates (opens the download page when there is a newer build).
+- Closing the window leaves the wallpaper running. The icon in the system tray (Windows) or menu bar (Mac) opens the window again, switches to the next wallpaper, or quits.
+
+The desktop app has every wallpaper built in and doesn't download from the catalog. It is built with Electron, so the download is about 100 MB.
+
+**Build it yourself:** install Node.js 22, then `cd desktop && npm install && npm start` runs it; `npm run dist` builds the installer for the system you are on (into `desktop/dist/`).
 
 ## Add a new wallpaper
 
@@ -167,7 +194,7 @@ The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Wi
 
 ## Automatic builds
 
-`.github/workflows/build.yml` runs on every push. It builds the signed release APK, uploads it as a workflow artifact and creates a GitHub Release named `v1.0.<build number>` with `WallpaperSelector.apk` attached. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
+`.github/workflows/build.yml` runs on every push. It builds the signed release APK on Linux, the Windows installer on Windows and the Mac disk images on macOS, and creates a GitHub Release named `v1.0.<build number>` with all of them attached. Each desktop build is started once on the build machine as a self-test (every wallpaper has to compile and frames have to be drawn). If a desktop build fails, the release is still made with the APK. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
 
 ## Signing
 
@@ -196,6 +223,10 @@ app/src/main/assets/
 catalog/
   catalog.json          generated list of all wallpapers
   wallpapers/<id>/      one folder per wallpaper
+desktop/                the Windows and Mac app (Electron)
+  src/main.js           tray, settings, one wallpaper window per monitor
+  src/desktop-win.js    puts the window behind the Windows desktop icons
+  src/renderer/         the WebGL engine, the wallpaper page and the gallery window
 tools/
   build_catalog.py      regenerates catalog.json and the bundled copies
   render_thumbnails.js  compiles shaders in a headless browser and renders thumbnails

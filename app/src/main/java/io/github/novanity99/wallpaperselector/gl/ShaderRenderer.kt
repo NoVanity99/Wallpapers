@@ -49,10 +49,13 @@ class ShaderRenderer(private val header: String, private val footer: String) {
     }
 
 
+    /** The app-wide "touch reactions" setting; a wallpaper's own switch can also turn touch off. */
+    @Volatile var touchEnabled = true
+
     fun draw(width: Int, height: Int, time: Float, touch: FloatArray, taps: FloatArray, offset: Float) {
         if (dirty) rebuild() else if (paramsDirty) readParams()
         val d = def
-        val touchOn = d?.touch != false
+        val touchOn = touchEnabled && d?.touch != false
         val scale = ((d?.renderScale ?: 1f) * scaleMultiplier).coerceIn(0.2f, 1f)
         val useFbo = scale < 0.999f
         val rw = if (useFbo) max(1, (width * scale).toInt()) else width

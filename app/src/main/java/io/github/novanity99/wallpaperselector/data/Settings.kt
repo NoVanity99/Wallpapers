@@ -21,6 +21,7 @@ data class SettingsState(
     val lockId: String,
     val previewId: String,
     val autoUpdateCheck: Boolean,
+    val touchEnabled: Boolean,
 )
 
 /** App settings. Shared with the wallpaper service, which lives in the same process. */
@@ -38,6 +39,7 @@ class Settings(context: Context) {
         lockId = prefs.getString("lockId", DEFAULT_WALLPAPER)!!,
         previewId = prefs.getString("previewId", DEFAULT_WALLPAPER)!!,
         autoUpdateCheck = prefs.getBoolean("autoUpdateCheck", true),
+        touchEnabled = prefs.getBoolean("touchEnabled", true),
     )
 
     private fun readCustoms(): Map<String, Custom> = prefs.all
@@ -73,6 +75,7 @@ class Settings(context: Context) {
     fun setFps(v: Int) = edit { putInt("fps", v) }
     fun setBatterySaver(v: Boolean) = edit { putBoolean("batterySaver", v) }
     fun setTheme(v: Int) = edit { putInt("theme", v) }
+    fun setTouchEnabled(v: Boolean) = edit { putBoolean("touchEnabled", v) }
     fun setLivePreviews(v: Boolean) = edit { putBoolean("livePreviews", v) }
 
     /** Remembers which wallpaper the service should play on the home and/or lock screen. */
