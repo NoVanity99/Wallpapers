@@ -9,6 +9,5 @@ contextBridge.exposeInMainWorld('api', {
   openExternal: (what) => ipcRenderer.invoke('openExternal', what),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),
   onCursor: (fn) => ipcRenderer.on('cursor', (_e, x, y) => fn(x, y)),
-  onSmoke: (fn) => ipcRenderer.on('smoke', (_e, step) => fn(step)),
-  smokeResult: (r) => ipcRenderer.send('smokeResult', r),
+  onSmoke: (fn) => ipcRenderer.on('smoke', (_e, step, id) => fn(step, (r) => ipcRenderer.send('smokeResult', { ...r, id }))),
 });

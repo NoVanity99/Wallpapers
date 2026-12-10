@@ -111,39 +111,6 @@ jobs:
           echo "::notice title=Self-test ${{ matrix.name }}::$result"
           exit $code
 
-      # Windows has more than one way to put a window behind the icons, and test machines have no
-      # graphics card; record which combinations really show up on screen.
-      - name: Compare desktop attach strategies
-        if: runner.os == 'Windows'
-        timeout-minutes: 25
-        continue-on-error: true
-        run: |
-          mkdir -p smoke-out
-          n=0
-          for g in "use-angle=swiftshader,enable-unsafe-swiftshader" "enable-unsafe-swiftshader" "disable-gpu,enable-unsafe-swiftshader" "disable-gpu-compositing,use-angle=swiftshader,enable-unsafe-swiftshader" "NONE"; do
-            for s in none workerw progman-layered progman-layered-child; do
-              for i in "" 1; do
-                n=$((n+1))
-                flags="$g"; [ "$g" = NONE ] && flags=""
-                WALLPAPER_NO_IGNORE=$i WALLPAPER_SMOKE_FLAGS="$flags" WALLPAPER_ATTACH=$s "${{ matrix.app }}" --smoke-test --smoke-out=smoke-out/m$n || true
-                echo "$n gfx=$g strategy=$s noignore=$i $(node -e "try{const r=require('./smoke-out/m$n/result.json');console.log('covered='+r.screenCoveredByWallpaper,'frames='+r.framesIn2s,'webgl='+String(r.webgl).slice(0,40),r.error||'')}catch(e){console.log('no result')}")" | tee -a smoke-out/matrix.txt
-                rm -f smoke-out/m$n/gallery.png smoke-out/m$n/wallpaper-window.png smoke-out/m$n/desktop.png
-              done
-            done
-          done
-
-      - name: Compare graphics settings
-        if: runner.os == 'macOS' && failure()
-        timeout-minutes: 12
-        continue-on-error: true
-        run: |
-          i=0
-          for f in "use-angle=swiftshader-webgl,enable-unsafe-swiftshader" "use-angle=swiftshader,enable-unsafe-swiftshader,use-gl=angle" "disable-gpu,enable-unsafe-swiftshader" "use-angle=metal" "use-angle=gl"; do
-            i=$((i+1))
-            WALLPAPER_SMOKE_FLAGS="$f" "${{ matrix.app }}" --smoke-test --smoke-out=smoke-out/gl$i || true
-            echo "::notice title=Graphics $f::$(tr -d '\n' < smoke-out/gl$i/result.json 2>/dev/null | cut -c1-900)"
-          done
-
       - uses: actions/upload-artifact@v7
         if: always()
         with:

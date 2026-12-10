@@ -22,11 +22,11 @@
   window.api.onCursor((x, y) => engine.pointer(x, y, false));
 
   // Self-test hooks (see smoke.js).
-  window.api.onSmoke(async (step) => {
+  window.api.onSmoke(async (step, reply) => {
     if (step === 'ping') {
-      window.api.smokeResult({});
+      reply({});
     } else if (step === 'compile') {
-      if (!engine.gl) { window.api.smokeResult({ failures: [{ id: '*', error: 'WebGL is not available' }], renderer: 'none' }); return; }
+      if (!engine.gl) { reply({ failures: [{ id: '*', error: 'WebGL is not available' }], renderer: 'none' }); return; }
       const failures = [];
       const info = engine.gl.getExtension('WEBGL_debug_renderer_info');
       const renderer = info ? engine.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
@@ -39,20 +39,20 @@
         window.__smoke.done++;
         await new Promise((r) => setTimeout(r, 0));
       }
-      window.api.smokeResult({ failures, renderer, seconds: Math.round((performance.now() - start) / 100) / 10 });
+      reply({ failures, renderer, seconds: Math.round((performance.now() - start) / 100) / 10 });
     } else if (step === 'frames') {
       const before = engine.frames;
-      setTimeout(() => window.api.smokeResult({ frames: engine.frames - before, error: engine.error }), 2000);
+      setTimeout(() => reply({ frames: engine.frames - before, error: engine.error }), 2000);
     } else if (step === 'magenta') {
       const d = document.createElement('div');
       d.id = 'test';
       d.style.cssText = 'position:fixed;inset:0;background:#ff00ff;z-index:9';
       document.body.appendChild(d);
-      requestAnimationFrame(() => window.api.smokeResult({}));
+      requestAnimationFrame(() => reply({}));
     } else if (step === 'normal') {
       const d = document.getElementById('test');
       if (d) d.remove();
-      window.api.smokeResult({});
+      reply({});
     }
   });
 })();

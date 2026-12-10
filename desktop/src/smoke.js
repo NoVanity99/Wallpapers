@@ -27,10 +27,12 @@ async function run({ app, screen, wallpaperWindows, getGallery, getAttach, loadC
     result.attach = getAttach();
     if (!entry) throw new Error('The wallpaper window did not appear' + (result.attach && result.attach.error ? ': ' + result.attach.error : ''));
 
+    let seq = 0;
     const ask = (step, ms = 20000) => withTimeout(new Promise((resolve) => {
-      ipcMain.removeAllListeners('smokeResult');
-      ipcMain.once('smokeResult', (_e, r) => resolve(r));
-      entry.win.webContents.send('smoke', step);
+      const id = ++seq;
+      const listener = (_e, r) => { if (r && r.id === id) { ipcMain.removeListener('smokeResult', listener); resolve(r); } };
+      ipcMain.on('smokeResult', listener);
+      entry.win.webContents.send('smoke', step, id);
     }), ms, step);
 
     // The page sets itself up asynchronously: wait until it answers.
@@ -84,6 +86,15 @@ async function run({ app, screen, wallpaperWindows, getGallery, getAttach, loadC
     }
 
     result.ok = result.compileFailures.length === 0 && result.framesIn2s > 10 && !result.shaderError;
+    // On Windows and macOS the wallpaper also has to be seen on the real screen, in the right place.
+    if (process.platform !== 'linux' && typeof result.screenCoveredByWallpaper === 'number' && result.screenCoveredByWallpaper < 0.02) {
+      result.ok = false;
+      result.error = 'The wallpaper window is not visible on the screen';
+    }
+    if (result.attach && result.attach.info && !result.attach.info.rectOk) {
+      result.ok = false;
+      result.error = 'The wallpaper window does not cover the monitor: ' + result.attach.info.windowRect;
+    }
   } catch (e) {
     result.error = String(e && e.message || e);
   }

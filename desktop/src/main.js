@@ -14,10 +14,10 @@ app.commandLine.appendSwitch('ignore-gpu-blocklist');
 // A window behind the desktop icons looks "covered" to Chromium, which would then stop drawing it.
 if (isWin) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 if (smoke) {
-  // Test machines usually have no graphics card: draw with the built-in software renderer there.
-  // WALLPAPER_SMOKE_FLAGS="name=value,name" overrides the switches used for that.
+  // Linux test machines have no graphics card: draw with the built-in software renderer there.
+  // (Windows and macOS test machines have a basic one that works as it is.) WALLPAPER_SMOKE_FLAGS="name=value,name" overrides the switches used for that.
   const flags = process.env.WALLPAPER_SMOKE_FLAGS != null ? process.env.WALLPAPER_SMOKE_FLAGS
-    : isMac ? '' : 'use-angle=swiftshader,enable-unsafe-swiftshader';
+    : process.platform === 'linux' ? 'use-angle=swiftshader,enable-unsafe-swiftshader' : '';
   for (const f of flags.split(',').filter(Boolean)) app.commandLine.appendSwitch(...f.split('='));
 }
 const RELEASES_API = 'https://api.github.com/repos/NoVanity99/Wallpapers/releases/latest';
@@ -159,7 +159,7 @@ function createWallpaperWindow(display) {
       backgroundThrottling: !isWin,
     },
   });
-  if (!process.env.WALLPAPER_NO_IGNORE) win.setIgnoreMouseEvents(true);
+  win.setIgnoreMouseEvents(true);
   if (isMac) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
   win.loadFile(path.join(__dirname, 'renderer', 'wallpaper.html'));
   win.once('ready-to-show', () => {

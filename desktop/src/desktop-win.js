@@ -21,7 +21,7 @@ const SetLayeredWindowAttributes = user32.func('bool __stdcall SetLayeredWindowA
 
 const IsWindowVisible = user32.func('bool __stdcall IsWindowVisible(uintptr_t hwnd)');
 const ShowWindow = user32.func('bool __stdcall ShowWindow(uintptr_t hwnd, int cmd)');
-const GetParent = user32.func('uintptr_t __stdcall GetParent(uintptr_t hwnd)');
+const GetAncestor = user32.func('uintptr_t __stdcall GetAncestor(uintptr_t hwnd, uint32_t flags)');
 
 const SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
 const GWL_STYLE = -16, GWL_EXSTYLE = -20;
@@ -55,15 +55,15 @@ function findDesktop() {
  * Moves an Electron window behind the desktop icons, covering `rect` (physical screen pixels).
  * Returns { ok, layout, strategy } or { ok: false, error }.
  *
- * Strategies: "workerw" makes the window a child of the WorkerW (the classic way). On Windows 11 24H2+
- * the desktop is composed differently, and the window has to be a layered child of Progman itself,
- * placed just under the icons ("progman-layered").
+ * Strategies: "workerw" makes the window a child of the WorkerW. That is what is used; in the self-tests
+ * it shows up on both the Windows 10 style desktop and the Windows 11 24H2 one. "progman-layered" (a
+ * layered child of Progman itself, just under the icons) is the fallback when there is no WorkerW.
  */
 function attach(win, rect, strategy) {
   try {
     const d = findDesktop();
     if (d.error) return { ok: false, error: d.error };
-    strategy = strategy || process.env.WALLPAPER_ATTACH || (d.layout === 'classic' ? 'workerw' : 'progman-layered');
+    strategy = strategy || process.env.WALLPAPER_ATTACH || (zero(d.workerw) ? 'progman-layered' : 'workerw');
     const buf = win.getNativeWindowHandle();
     const hwnd = buf.length >= 8 ? buf.readBigUInt64LE(0) : BigInt(buf.readUInt32LE(0));
     if (strategy === 'none') { // self-test only: an ordinary window, to check the screen capture itself
@@ -81,9 +81,8 @@ function attach(win, rect, strategy) {
       SetWindowLongPtrW(hwnd, GWL_EXSTYLE, BigInt(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) | WS_EX_LAYERED);
       SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
     }
-    if (strategy.includes('child')) {
-      SetWindowLongPtrW(hwnd, GWL_STYLE, (BigInt(GetWindowLongPtrW(hwnd, GWL_STYLE)) & ~WS_POPUP & 0xFFFFFFFFn) | WS_CHILD);
-    }
+    // A real child window: Windows then stops limiting it to the work area, so it also reaches under the taskbar.
+    SetWindowLongPtrW(hwnd, GWL_STYLE, (BigInt(GetWindowLongPtrW(hwnd, GWL_STYLE)) & ~WS_POPUP & 0xFFFFFFFFn) | WS_CHILD);
     if (zero(SetParent(hwnd, host))) return { ok: false, error: 'Could not move the window behind the desktop icons (SetParent failed)' };
     win.showInactive(); // it is already behind the icons, so nothing flashes on top
     // A child window is positioned relative to its parent, which spans all monitors.
@@ -94,8 +93,9 @@ function attach(win, rect, strategy) {
     SetWindowPos(hwnd, after, rect.x - (origin.left || 0), rect.y - (origin.top || 0), rect.width, rect.height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     if (inProgman && !zero(d.workerw)) SetWindowPos(d.workerw, hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     Object.assign(info, {
+      rectOk: rectOf(hwnd) === [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height].join(','),
       hostVisible: IsWindowVisible(host), windowVisible: IsWindowVisible(hwnd), windowRect: rectOf(hwnd),
-      parentIsHost: BigInt(GetParent(hwnd)) === BigInt(host),
+      parentIsHost: BigInt(GetAncestor(hwnd, 1 /* GA_PARENT */)) === BigInt(host),
       style: (BigInt(GetWindowLongPtrW(hwnd, GWL_STYLE)) & 0xFFFFFFFFn).toString(16),
       exStyle: (BigInt(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) & 0xFFFFFFFFn).toString(16),
     });
