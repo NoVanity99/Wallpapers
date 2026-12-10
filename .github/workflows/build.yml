@@ -66,6 +66,7 @@ jobs:
           path: WallpaperSelector.apk
 
   # The Windows and macOS apps (desktop/). Each is started once on the build machine as a self-test.
+  # windows-latest has the Windows 11 style desktop, windows-2022 the Windows 10 style one (test only).
   desktop:
     strategy:
       fail-fast: false

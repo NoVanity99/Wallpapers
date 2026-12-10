@@ -194,7 +194,7 @@ The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Wi
 
 ## Automatic builds
 
-`.github/workflows/build.yml` runs on every push. It builds the signed release APK on Linux, the Windows installer on Windows and the Mac disk images on macOS, and creates a GitHub Release named `v1.0.<build number>` with all of them attached. Each desktop build is started once on the build machine as a self-test (every wallpaper has to compile and frames have to be drawn). If a desktop build fails, the release is still made with the APK. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
+`.github/workflows/build.yml` runs on every push. It builds the signed release APK on Linux, the Windows installer on Windows and the Mac disk images on macOS, and creates a GitHub Release named `v1.0.<build number>` with all of them attached. Each desktop build is started once on the build machine as a self-test: every wallpaper has to compile, frames have to be drawn, and the wallpaper has to be found on a screenshot of the machine's real desktop (`desktop/src/smoke.js`). If a desktop build fails, the release is still made with the APK. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
 
 ## Signing
 
