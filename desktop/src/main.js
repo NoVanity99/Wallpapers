@@ -11,7 +11,7 @@ const smoke = process.argv.includes('--smoke-test');
 const startHidden = process.argv.includes('--hidden');
 // Wallpapers are WebGL shaders, so try the graphics card even when Chromium is unsure about its driver.
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
-if (smoke) {
+if (smoke && !isMac) {
   // Test machines usually have no graphics card: draw with the built-in software renderer there.
   app.commandLine.appendSwitch('use-angle', 'swiftshader');
   app.commandLine.appendSwitch('enable-unsafe-swiftshader');

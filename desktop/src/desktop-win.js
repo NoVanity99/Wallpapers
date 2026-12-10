@@ -15,11 +15,17 @@ const SetParent = user32.func('uintptr_t __stdcall SetParent(uintptr_t child, ui
 const SetWindowPos = user32.func('bool __stdcall SetWindowPos(uintptr_t hwnd, uintptr_t after, int x, int y, int cx, int cy, uint32_t flags)');
 const GetWindowRect = user32.func('bool __stdcall GetWindowRect(uintptr_t hwnd, _Out_ RECT *rect)');
 
-const SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
+const GetWindowLongPtrW = user32.func('intptr_t __stdcall GetWindowLongPtrW(uintptr_t hwnd, int index)');
+const SetWindowLongPtrW = user32.func('intptr_t __stdcall SetWindowLongPtrW(uintptr_t hwnd, int index, intptr_t value)');
+const SetLayeredWindowAttributes = user32.func('bool __stdcall SetLayeredWindowAttributes(uintptr_t hwnd, uint32_t key, uint8_t alpha, uint32_t flags)');
+
+const SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
+const GWL_STYLE = -16, GWL_EXSTYLE = -20;
+const WS_CHILD = 0x40000000n, WS_POPUP = 0x80000000n, WS_EX_LAYERED = 0x00080000n, LWA_ALPHA = 2;
 const zero = (h) => !h || h === 0n;
 
-/** Finds (creating it if needed) the window wallpapers have to be a child of. */
-function findHost() {
+/** Finds (creating it if needed) the windows that make up the desktop. */
+function findDesktop() {
   const progman = FindWindowW('Progman', null);
   if (zero(progman)) return { error: 'Explorer desktop window (Progman) not found' };
   SendMessageTimeoutW(progman, 0x052C, 0xD, 0x1, 0, 1000, [0]);
@@ -31,32 +37,51 @@ function findHost() {
     if (zero(w)) break;
     if (!zero(FindWindowExW(w, 0, 'SHELLDLL_DefView', null))) {
       const next = FindWindowExW(0, w, 'WorkerW', null);
-      if (!zero(next)) return { host: next, layout: 'classic' };
+      if (!zero(next)) return { progman, workerw: next, layout: 'classic' };
     }
   }
-  // Windows 11 24H2 and later: the WorkerW is a child of Progman, under the icons.
+  // Windows 11 24H2 and later: the icons (SHELLDLL_DefView) and a WorkerW are both children of Progman.
+  const icons = FindWindowExW(progman, 0, 'SHELLDLL_DefView', null);
   const child = FindWindowExW(progman, 0, 'WorkerW', null);
-  if (!zero(child)) return { host: child, layout: 'progman-child' };
+  if (!zero(child) || !zero(icons)) return { progman, workerw: child, icons, layout: 'progman-child' };
   return { error: 'Desktop wallpaper layer (WorkerW) not found' };
 }
 
 /**
  * Moves an Electron window behind the desktop icons, covering `rect` (physical screen pixels).
- * Returns { ok, layout } or { ok: false, error }.
+ * Returns { ok, layout, strategy } or { ok: false, error }.
+ *
+ * Strategies: "workerw" makes the window a child of the WorkerW (the classic way). On Windows 11 24H2+
+ * the desktop is composed differently, and the window has to be a layered child of Progman itself,
+ * placed just under the icons ("progman-layered").
  */
-function attach(win, rect) {
+function attach(win, rect, strategy) {
   try {
-    const found = findHost();
-    if (found.error) return { ok: false, error: found.error };
+    const d = findDesktop();
+    if (d.error) return { ok: false, error: d.error };
+    strategy = strategy || process.env.WALLPAPER_ATTACH || (d.layout === 'classic' ? 'workerw' : 'progman-layered');
     const buf = win.getNativeWindowHandle();
     const hwnd = buf.length >= 8 ? buf.readBigUInt64LE(0) : BigInt(buf.readUInt32LE(0));
-    if (zero(SetParent(hwnd, found.host))) return { ok: false, error: 'Could not move the window behind the desktop icons (SetParent failed)' };
+    const inProgman = strategy.startsWith('progman') || zero(d.workerw);
+    const host = inProgman ? d.progman : d.workerw;
+
+    if (strategy.includes('layered')) {
+      SetWindowLongPtrW(hwnd, GWL_EXSTYLE, BigInt(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) | WS_EX_LAYERED);
+      SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
+    }
+    if (strategy.includes('child')) {
+      SetWindowLongPtrW(hwnd, GWL_STYLE, (BigInt(GetWindowLongPtrW(hwnd, GWL_STYLE)) & ~WS_POPUP & 0xFFFFFFFFn) | WS_CHILD);
+    }
+    if (zero(SetParent(hwnd, host))) return { ok: false, error: 'Could not move the window behind the desktop icons (SetParent failed)' };
     win.showInactive(); // it is already behind the icons, so nothing flashes on top
     // A child window is positioned relative to its parent, which spans all monitors.
     const origin = {};
-    GetWindowRect(found.host, origin);
-    SetWindowPos(hwnd, 0, rect.x - (origin.left || 0), rect.y - (origin.top || 0), rect.width, rect.height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-    return { ok: true, layout: found.layout };
+    GetWindowRect(host, origin);
+    // Inside Progman: directly under the icons, and the system's own wallpaper layer under us.
+    const after = inProgman && !zero(d.icons) ? d.icons : 0;
+    SetWindowPos(hwnd, after, rect.x - (origin.left || 0), rect.y - (origin.top || 0), rect.width, rect.height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    if (inProgman && !zero(d.workerw)) SetWindowPos(d.workerw, hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    return { ok: true, layout: d.layout, strategy };
   } catch (e) {
     return { ok: false, error: String(e && e.message || e) };
   }

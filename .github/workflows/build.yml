@@ -74,6 +74,10 @@ jobs:
           - os: windows-latest
             name: windows
             app: dist/win-unpacked/Wallpaper Selector.exe
+          - os: windows-2022
+            name: windows-2022
+            app: dist/win-unpacked/Wallpaper Selector.exe
+            test-only: true
           - os: macos-latest
             name: macos
             app: dist/mac-arm64/Wallpaper Selector.app/Contents/MacOS/Wallpaper Selector
@@ -107,6 +111,17 @@ jobs:
           echo "::notice title=Self-test ${{ matrix.name }}::$result"
           exit $code
 
+      # Windows has more than one way to put a window behind the icons; record which ones show up on screen.
+      - name: Compare desktop attach strategies
+        if: runner.os == 'Windows'
+        timeout-minutes: 8
+        continue-on-error: true
+        run: |
+          for s in workerw workerw-layered progman progman-layered progman-layered-child; do
+            WALLPAPER_ATTACH=$s "${{ matrix.app }}" --smoke-test --smoke-out=smoke-out/$s || true
+            echo "::notice title=Attach $s (${{ matrix.name }})::$(tr -d '\n' < smoke-out/$s/result.json 2>/dev/null | cut -c1-900)"
+          done
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -115,6 +130,7 @@ jobs:
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !matrix.test-only }}
         with:
           name: WallpaperSelector-${{ matrix.name }}
           path: |
