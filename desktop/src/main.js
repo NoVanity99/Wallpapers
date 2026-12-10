@@ -11,10 +11,14 @@ const smoke = process.argv.includes('--smoke-test');
 const startHidden = process.argv.includes('--hidden');
 // Wallpapers are WebGL shaders, so try the graphics card even when Chromium is unsure about its driver.
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
-if (smoke && !isMac) {
+// A window behind the desktop icons looks "covered" to Chromium, which would then stop drawing it.
+if (isWin) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+if (smoke) {
   // Test machines usually have no graphics card: draw with the built-in software renderer there.
-  app.commandLine.appendSwitch('use-angle', 'swiftshader');
-  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
+  // WALLPAPER_SMOKE_FLAGS="name=value,name" overrides the switches used for that.
+  const flags = process.env.WALLPAPER_SMOKE_FLAGS != null ? process.env.WALLPAPER_SMOKE_FLAGS
+    : isMac ? '' : 'use-angle=swiftshader,enable-unsafe-swiftshader';
+  for (const f of flags.split(',').filter(Boolean)) app.commandLine.appendSwitch(...f.split('='));
 }
 const RELEASES_API = 'https://api.github.com/repos/NoVanity99/Wallpapers/releases/latest';
 const RELEASES_PAGE = 'https://github.com/NoVanity99/Wallpapers/releases/latest';

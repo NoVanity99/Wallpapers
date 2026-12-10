@@ -19,6 +19,10 @@ const GetWindowLongPtrW = user32.func('intptr_t __stdcall GetWindowLongPtrW(uint
 const SetWindowLongPtrW = user32.func('intptr_t __stdcall SetWindowLongPtrW(uintptr_t hwnd, int index, intptr_t value)');
 const SetLayeredWindowAttributes = user32.func('bool __stdcall SetLayeredWindowAttributes(uintptr_t hwnd, uint32_t key, uint8_t alpha, uint32_t flags)');
 
+const IsWindowVisible = user32.func('bool __stdcall IsWindowVisible(uintptr_t hwnd)');
+const ShowWindow = user32.func('bool __stdcall ShowWindow(uintptr_t hwnd, int cmd)');
+const GetParent = user32.func('uintptr_t __stdcall GetParent(uintptr_t hwnd)');
+
 const SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOACTIVATE = 0x0010, SWP_SHOWWINDOW = 0x0040;
 const GWL_STYLE = -16, GWL_EXSTYLE = -20;
 const WS_CHILD = 0x40000000n, WS_POPUP = 0x80000000n, WS_EX_LAYERED = 0x00080000n, LWA_ALPHA = 2;
@@ -62,8 +66,16 @@ function attach(win, rect, strategy) {
     strategy = strategy || process.env.WALLPAPER_ATTACH || (d.layout === 'classic' ? 'workerw' : 'progman-layered');
     const buf = win.getNativeWindowHandle();
     const hwnd = buf.length >= 8 ? buf.readBigUInt64LE(0) : BigInt(buf.readUInt32LE(0));
+    if (strategy === 'none') { // self-test only: an ordinary window, to check the screen capture itself
+      win.showInactive();
+      return { ok: true, layout: d.layout, strategy };
+    }
     const inProgman = strategy.startsWith('progman') || zero(d.workerw);
     const host = inProgman ? d.progman : d.workerw;
+    const rectOf = (h) => { const r = {}; GetWindowRect(h, r); return [r.left, r.top, r.right, r.bottom].join(','); };
+    const info = { hostVisibleBefore: IsWindowVisible(host), hostRect: rectOf(host), progmanRect: rectOf(d.progman) };
+    // With some "visual effects" turned off, Explorer leaves its wallpaper layer hidden.
+    if (!info.hostVisibleBefore) ShowWindow(host, 4 /* SW_SHOWNOACTIVATE */);
 
     if (strategy.includes('layered')) {
       SetWindowLongPtrW(hwnd, GWL_EXSTYLE, BigInt(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) | WS_EX_LAYERED);
@@ -81,7 +93,13 @@ function attach(win, rect, strategy) {
     const after = inProgman && !zero(d.icons) ? d.icons : 0;
     SetWindowPos(hwnd, after, rect.x - (origin.left || 0), rect.y - (origin.top || 0), rect.width, rect.height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     if (inProgman && !zero(d.workerw)) SetWindowPos(d.workerw, hwnd, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-    return { ok: true, layout: d.layout, strategy };
+    Object.assign(info, {
+      hostVisible: IsWindowVisible(host), windowVisible: IsWindowVisible(hwnd), windowRect: rectOf(hwnd),
+      parentIsHost: BigInt(GetParent(hwnd)) === BigInt(host),
+      style: (BigInt(GetWindowLongPtrW(hwnd, GWL_STYLE)) & 0xFFFFFFFFn).toString(16),
+      exStyle: (BigInt(GetWindowLongPtrW(hwnd, GWL_EXSTYLE)) & 0xFFFFFFFFn).toString(16),
+    });
+    return { ok: true, layout: d.layout, strategy, info };
   } catch (e) {
     return { ok: false, error: String(e && e.message || e) };
   }

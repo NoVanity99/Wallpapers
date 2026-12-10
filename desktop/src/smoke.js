@@ -27,14 +27,24 @@ async function run({ app, screen, wallpaperWindows, getGallery, getAttach, loadC
     result.attach = getAttach();
     if (!entry) throw new Error('The wallpaper window did not appear' + (result.attach && result.attach.error ? ': ' + result.attach.error : ''));
 
-    const ask = (step) => withTimeout(new Promise((resolve) => {
+    const ask = (step, ms = 20000) => withTimeout(new Promise((resolve) => {
+      ipcMain.removeAllListeners('smokeResult');
       ipcMain.once('smokeResult', (_e, r) => resolve(r));
       entry.win.webContents.send('smoke', step);
-    }), 120000, step);
+    }), ms, step);
 
-    const compiled = await ask('compile');
+    // The page sets itself up asynchronously: wait until it answers.
+    let ready = false;
+    for (let i = 0; i < 30 && !ready; i++) ready = await ask('ping', 1000).then(() => true, () => false);
+    if (!ready) throw new Error('The wallpaper page did not start');
+
+    const compiled = await ask('compile', 150000).catch(async (e) => {
+      const progress = await entry.win.webContents.executeJavaScript('JSON.stringify(window.__smoke || null)').catch(() => null);
+      throw new Error(e.message + ', progress: ' + progress);
+    });
     result.compileFailures = compiled.failures;
     result.webgl = compiled.renderer;
+    result.compileSeconds = compiled.seconds;
     const frames = await ask('frames');
     result.framesIn2s = frames.frames;
     result.shaderError = frames.error;
@@ -52,6 +62,7 @@ async function run({ app, screen, wallpaperWindows, getGallery, getAttach, loadC
         const total = bmp.length / 4;
         for (let i = 0; i < bmp.length; i += 4) if (bmp[i] > 200 && bmp[i + 1] < 70 && bmp[i + 2] > 200) hit++;
         result.screenCoveredByWallpaper = Math.round(hit / total * 1000) / 1000;
+        result.screenPixels = total;
         if (out) fs.writeFileSync(path.join(out, 'desktop-test-colour.png'), image.toPNG());
       } else result.screenCapture = 'empty';
     } catch (e) { result.screenCapture = String(e.message || e); }

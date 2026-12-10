@@ -23,12 +23,23 @@
 
   // Self-test hooks (see smoke.js).
   window.api.onSmoke(async (step) => {
-    if (step === 'compile') {
+    if (step === 'ping') {
+      window.api.smokeResult({});
+    } else if (step === 'compile') {
       if (!engine.gl) { window.api.smokeResult({ failures: [{ id: '*', error: 'WebGL is not available' }], renderer: 'none' }); return; }
       const failures = [];
-      for (const w of catalog.wallpapers) { const err = engine.check(w.shaderText); if (err) failures.push({ id: w.id, error: err.slice(0, 300) }); }
       const info = engine.gl.getExtension('WEBGL_debug_renderer_info');
-      window.api.smokeResult({ failures, renderer: info ? engine.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown' });
+      const renderer = info ? engine.gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : 'unknown';
+      const start = performance.now();
+      window.__smoke = { renderer, done: 0 };
+      for (const w of catalog.wallpapers) {
+        window.__smoke.now = w.id;
+        const err = engine.check(w.shaderText);
+        if (err) failures.push({ id: w.id, error: err.slice(0, 300) });
+        window.__smoke.done++;
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      window.api.smokeResult({ failures, renderer, seconds: Math.round((performance.now() - start) / 100) / 10 });
     } else if (step === 'frames') {
       const before = engine.frames;
       setTimeout(() => window.api.smokeResult({ frames: engine.frames - before, error: engine.error }), 2000);
