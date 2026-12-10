@@ -159,7 +159,7 @@ function createWallpaperWindow(display) {
       backgroundThrottling: !isWin,
     },
   });
-  win.setIgnoreMouseEvents(true);
+  if (!process.env.WALLPAPER_NO_IGNORE) win.setIgnoreMouseEvents(true);
   if (isMac) win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: false });
   win.loadFile(path.join(__dirname, 'renderer', 'wallpaper.html'));
   win.once('ready-to-show', () => {
