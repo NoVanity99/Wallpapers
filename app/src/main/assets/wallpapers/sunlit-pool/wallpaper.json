@@ -1,0 +1,35 @@
+{
+  "id": "sunlit-pool",
+  "name": "Sunlit Pool",
+  "category": "Nature",
+  "description": "Light dancing on the bottom of a pool.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#0077b6",
+    "#48cae4",
+    "#caf0f8",
+    "#ffffff"
+  ],
+  "speed": 1.0,
+  "renderScale": 0.75,
+  "parameters": {
+    "scale": 1,
+    "light": 1
+  },
+  "controls": {
+    "scale": {
+      "label": "Zoom",
+      "min": 0.4,
+      "max": 2.5
+    },
+    "light": {
+      "label": "Light",
+      "min": 0.2,
+      "max": 2
+    }
+  }
+}

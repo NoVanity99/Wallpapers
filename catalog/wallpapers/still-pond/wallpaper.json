@@ -1,0 +1,35 @@
+{
+  "id": "still-pond",
+  "name": "Still Pond",
+  "category": "Minimal",
+  "description": "Now and then a drop, and rings spreading out.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#e8f1f2",
+    "#b3cde0",
+    "#1b4965",
+    "#ffffff"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "rate": 1,
+    "strength": 1
+  },
+  "controls": {
+    "rate": {
+      "label": "Drops",
+      "min": 0.2,
+      "max": 3
+    },
+    "strength": {
+      "label": "Ripple strength",
+      "min": 0.2,
+      "max": 2.5
+    }
+  }
+}

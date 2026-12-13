@@ -1,0 +1,35 @@
+{
+  "id": "woven-paths",
+  "name": "Woven Paths",
+  "category": "Abstract",
+  "description": "Curved tracks that join up into endless loops.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#14213d",
+    "#1d3557",
+    "#fca311",
+    "#e63946"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "scale": 1,
+    "width": 0.2
+  },
+  "controls": {
+    "scale": {
+      "label": "Tile size",
+      "min": 0.4,
+      "max": 3
+    },
+    "width": {
+      "label": "Line width",
+      "min": 0.05,
+      "max": 0.45
+    }
+  }
+}

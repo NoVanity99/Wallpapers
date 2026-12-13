@@ -25,7 +25,8 @@ class LiveWallpaperView(context: Context, header: String, footer: String) : Text
         surfaceTextureListener = this
     }
 
-    fun bind(def: WallpaperDef, fps: Int, speed: Float, scale: Float) {
+    fun bind(def: WallpaperDef, fps: Int, speed: Float, scale: Float, dim: Float = 0f) {
+        renderer.dim = dim
         renderer.fps = fps
         renderer.speed = speed
         renderer.setRenderScale(scale)
@@ -72,6 +73,7 @@ fun LivePreview(
     fps: Int = 60,
     speed: Float = 1f,
     scale: Float = 1f,
+    dim: Float = 0f,
 ) {
     val repo = (LocalContext.current.applicationContext as App).repository
     AndroidView(
@@ -79,7 +81,7 @@ fun LivePreview(
         modifier = modifier,
         update = {
             it.interactive = interactive
-            it.bind(def, fps, speed, scale)
+            it.bind(def, fps, speed, scale, dim)
         },
         onRelease = { it.release() },
     )

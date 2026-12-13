@@ -1,0 +1,35 @@
+{
+  "id": "arcade-stars",
+  "name": "Arcade Starfield",
+  "category": "Retro",
+  "description": "Chunky pixel stars from an old space shooter.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#05030f",
+    "#5f6caf",
+    "#ffd166",
+    "#ef476f"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "pixel": 1,
+    "speed": 1
+  },
+  "controls": {
+    "pixel": {
+      "label": "Pixel size",
+      "min": 0.5,
+      "max": 3
+    },
+    "speed": {
+      "label": "Scroll speed",
+      "min": 0,
+      "max": 4
+    }
+  }
+}

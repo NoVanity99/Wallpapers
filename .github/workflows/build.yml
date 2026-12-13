@@ -57,6 +57,7 @@ jobs:
       - name: Build release APK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          ./gradlew testDebugUnitTest --stacktrace
           ./gradlew assembleRelease --stacktrace
           cp app/build/outputs/apk/release/app-release.apk WallpaperSelector.apk
 

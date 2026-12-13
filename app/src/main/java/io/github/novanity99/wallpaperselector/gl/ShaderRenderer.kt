@@ -21,6 +21,7 @@ class ShaderRenderer(private val header: String, private val footer: String) {
     private var dirty = true
     private var paramsDirty = false
     private var uAdjust = -1
+    private var uFx = -1
     private val noTouch = FloatArray(3)
     private val noTaps = FloatArray(16) { if (it % 4 == 2) 99f else 0f }
     private var program = 0
@@ -52,6 +53,9 @@ class ShaderRenderer(private val header: String, private val footer: String) {
     /** The app-wide "touch reactions" setting; a wallpaper's own switch can also turn touch off. */
     @Volatile var touchEnabled = true
 
+    /** App-wide dimming, 0 (none) to 1 (black). */
+    @Volatile var dim = 0f
+
     fun draw(width: Int, height: Int, time: Float, touch: FloatArray, taps: FloatArray, offset: Float) {
         if (dirty) rebuild() else if (paramsDirty) readParams()
         val d = def
@@ -75,6 +79,7 @@ class ShaderRenderer(private val header: String, private val footer: String) {
         GLES20.glUniform4fv(uTaps, 4, if (touchOn) taps else noTaps, 0)
         if (d != null) GLES20.glUniform4fv(uAdjust, 1, d.adjust, 0) else GLES20.glUniform4f(uAdjust, 1f, 1f, 1f, 0f)
         GLES20.glUniform1f(uOffset, offset)
+        GLES20.glUniform2f(uFx, d?.hue ?: 0f, dim)
         if (d != null) {
             for (i in 0 until 4) GLES20.glUniform3fv(uColors[i], 1, d.colors, i * 3)
             for (i in paramLocs.indices) GLES20.glUniform1f(paramLocs[i], paramValues[i])
@@ -116,6 +121,7 @@ class ShaderRenderer(private val header: String, private val footer: String) {
         uTaps = GLES20.glGetUniformLocation(program, "u_taps")
         uOffset = GLES20.glGetUniformLocation(program, "u_offset")
         uAdjust = GLES20.glGetUniformLocation(program, "u_adjust")
+        uFx = GLES20.glGetUniformLocation(program, "u_fx")
         for (i in 0 until 4) uColors[i] = GLES20.glGetUniformLocation(program, "u_color${i + 1}")
         readParams()
     }

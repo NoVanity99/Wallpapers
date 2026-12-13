@@ -1,0 +1,35 @@
+{
+  "id": "supernova",
+  "name": "Supernova",
+  "category": "Space",
+  "description": "The glowing shell of an exploded star.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#03010a",
+    "#ff4d6d",
+    "#7b2ff7",
+    "#fff3b0"
+  ],
+  "speed": 1.0,
+  "renderScale": 0.75,
+  "parameters": {
+    "size": 1,
+    "rays": 3
+  },
+  "controls": {
+    "size": {
+      "label": "Size",
+      "min": 0.5,
+      "max": 2
+    },
+    "rays": {
+      "label": "Rays",
+      "min": 1,
+      "max": 8
+    }
+  }
+}

@@ -58,6 +58,7 @@ import io.github.novanity99.wallpaperselector.data.SettingsState
 import io.github.novanity99.wallpaperselector.data.WallpaperDef
 import io.github.novanity99.wallpaperselector.data.WallpaperItem
 import io.github.novanity99.wallpaperselector.service.LiveWallpaperService
+import androidx.compose.material.icons.rounded.Favorite
 
 val Context.app get() = applicationContext as App
 
@@ -166,6 +167,7 @@ fun WallpaperCard(
                         colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White),
                     ) { Icon(Icons.Rounded.Delete, "Delete ${item.entry.name}", Modifier.size(18.dp)) }
                     !item.available -> Badge(Icons.Rounded.Download, "Not downloaded")
+                    item.entry.id in settings.favorites -> Badge(Icons.Rounded.Favorite, "Favourite")
                 }
             }
         }

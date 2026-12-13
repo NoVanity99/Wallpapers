@@ -1,0 +1,35 @@
+{
+  "id": "marble-swirl",
+  "name": "Marble Swirl",
+  "category": "Abstract",
+  "description": "Slow veins of colour folding into each other.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#0b132b",
+    "#3a506b",
+    "#5bc0be",
+    "#f4f1de"
+  ],
+  "speed": 1.0,
+  "renderScale": 0.6,
+  "parameters": {
+    "swirl": 2.5,
+    "scale": 2
+  },
+  "controls": {
+    "swirl": {
+      "label": "Swirl",
+      "min": 0.5,
+      "max": 5
+    },
+    "scale": {
+      "label": "Zoom",
+      "min": 0.8,
+      "max": 5
+    }
+  }
+}

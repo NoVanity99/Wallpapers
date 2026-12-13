@@ -68,6 +68,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.novanity99.wallpaperselector.data.Custom
 import io.github.novanity99.wallpaperselector.data.SettingsState
 import io.github.novanity99.wallpaperselector.data.WallpaperItem
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 
 @Composable
 fun DetailScreen(item: WallpaperItem, settings: SettingsState, onBack: () -> Unit) {
@@ -94,7 +96,7 @@ fun DetailScreen(item: WallpaperItem, settings: SettingsState, onBack: () -> Uni
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Thumbnail(item.entry, Modifier.fillMaxSize())
         if (shownDef != null) {
-            LivePreview(shownDef, Modifier.fillMaxSize(), interactive = settings.touchEnabled, fps = settings.fps, speed = settings.speed)
+            LivePreview(shownDef, Modifier.fillMaxSize(), interactive = settings.touchEnabled, fps = settings.fps, speed = settings.speed, dim = settings.effectiveDim())
         }
 
         val overlayButton = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.45f), contentColor = Color.White)
@@ -103,8 +105,18 @@ fun DetailScreen(item: WallpaperItem, settings: SettingsState, onBack: () -> Uni
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             IconButton(onClick = onBack, colors = overlayButton) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
-            IconButton(onClick = { showUi = !showUi }, colors = overlayButton) {
-                Icon(if (showUi) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showUi) "Hide details" else "Show details")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val favorite = item.entry.id in settings.favorites
+                IconButton(onClick = { context.app.settings.toggleFavorite(item.entry.id) }, colors = overlayButton) {
+                    Icon(
+                        if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        if (favorite) "Remove from favourites" else "Add to favourites",
+                        tint = if (favorite) Color(0xFFFF6B81) else Color.White,
+                    )
+                }
+                IconButton(onClick = { showUi = !showUi }, colors = overlayButton) {
+                    Icon(if (showUi) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (showUi) "Hide details" else "Show details")
+                }
             }
         }
 

@@ -1,7 +1,7 @@
 // Wallpaper Selector for Windows and macOS.
 // One borderless window per monitor sits behind the desktop icons and draws the chosen wallpaper;
 // a normal window (the gallery) picks and customises it; a tray icon keeps the app reachable.
-const { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, net, powerMonitor, screen, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, globalShortcut, ipcMain, nativeImage, net, powerMonitor, screen, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -70,6 +70,13 @@ const defaults = {
   mouse: true,          // app-wide "react to the mouse" switch
   pauseOnBattery: true,
   launchAtLogin: false,
+  favorites: [],        // wallpaper ids
+  autoChange: 0,        // minutes between automatic changes, 0 = off
+  autoFavorites: false, // automatic changes pick from the favourites only
+  lastChange: 0,
+  dim: 0,               // 0 (none) to 0.8, darkens every wallpaper
+  nightDim: false,      // darker still between 10 pm and 6 am
+  hotkey: true,         // Ctrl+Alt+N (Cmd+Option+N) switches to a random wallpaper
   customs: {},          // per-wallpaper changes, keyed by wallpaper id
 };
 let settings = { ...defaults };
@@ -77,6 +84,7 @@ let settings = { ...defaults };
 function loadSettings() {
   try { settings = { ...defaults, ...JSON.parse(fs.readFileSync(settingsFile(), 'utf8')) }; } catch { /* first start */ }
   if (typeof settings.customs !== 'object' || !settings.customs) settings.customs = {};
+  if (!Array.isArray(settings.favorites)) settings.favorites = [];
 }
 
 let saveTimer = null;
@@ -103,7 +111,11 @@ const wallpaperWindows = new Map(); // display id -> { win, display }
 
 function publicState() {
   const onBattery = powerMonitor.isOnBatteryPower();
+  const hour = new Date().getHours();
+  const night = settings.nightDim && (hour >= 22 || hour < 6);
   return {
+    effectiveDim: Math.min(0.9, Math.max(0, 1 - (1 - settings.dim) * (night ? 0.55 : 1))),
+    hotkeyLabel: HOTKEY.replace('CommandOrControl', isMac ? 'Cmd' : 'Ctrl').replace('Alt', isMac ? 'Option' : 'Alt'),
     ...settings,
     platform: process.platform,
     version: app.getVersion(),
@@ -117,13 +129,41 @@ function publicState() {
 
 function broadcast() {
   const s = publicState();
+  lastDim = s.effectiveDim;
   for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('state', s);
   refreshTray();
+}
+
+const HOTKEY = 'CommandOrControl+Alt+N';
+function syncHotkey() {
+  globalShortcut.unregister(HOTKEY);
+  if (settings.hotkey) globalShortcut.register(HOTKEY, randomWallpaper);
+}
+
+/** Switches to a random wallpaper (from the favourites when asked for and there are any). */
+function randomWallpaper(favoritesOnly = settings.autoFavorites) {
+  const ids = loadCatalog().wallpapers.map((w) => w.id);
+  const favorites = ids.filter((id) => settings.favorites.includes(id));
+  const pool = (favoritesOnly && favorites.length ? favorites : ids).filter((id) => id !== settings.current);
+  if (pool.length) applySettings({ current: pool[Math.floor(Math.random() * pool.length)], enabled: true });
+}
+
+// Runs twice a minute: automatic wallpaper changes, and the night dimming that depends on the clock.
+let lastDim = -1;
+function tick() {
+  if (settings.enabled && !locked && settings.autoChange > 0 && Date.now() - settings.lastChange >= settings.autoChange * 60000) {
+    randomWallpaper();
+  } else if (publicState().effectiveDim !== lastDim) {
+    broadcast();
+  }
 }
 
 function applySettings(patch) {
   const before = settings;
   settings = { ...settings, ...patch };
+  // Picking a wallpaper (by hand or automatically) restarts the auto-change clock.
+  if (before.current !== settings.current || before.autoChange !== settings.autoChange) settings.lastChange = Date.now();
+  if (before.hotkey !== settings.hotkey && app.isReady()) syncHotkey();
   saveSettings();
   if (before.enabled !== settings.enabled) syncWallpaperWindows();
   if (before.launchAtLogin !== settings.launchAtLogin && app.isPackaged) {
@@ -263,6 +303,7 @@ function refreshTray() {
     { type: 'separator' },
     { label: 'Show animated wallpaper', type: 'checkbox', checked: settings.enabled, click: (i) => applySettings({ enabled: i.checked }) },
     { label: 'React to the mouse', type: 'checkbox', checked: settings.mouse, click: (i) => applySettings({ mouse: i.checked }) },
+    { label: 'Random wallpaper', accelerator: settings.hotkey ? HOTKEY : undefined, registerAccelerator: false, click: () => randomWallpaper(false) },
     { label: 'Next wallpaper', click: () => step(1) },
     { label: 'Previous wallpaper', click: () => step(-1) },
     { type: 'separator' },
@@ -301,7 +342,7 @@ ipcMain.handle('catalog', () => loadCatalog());
 ipcMain.handle('state', () => publicState());
 ipcMain.handle('set', (_e, patch) => {
   const clean = {};
-  for (const k of ['enabled', 'current', 'fps', 'speed', 'mouse', 'pauseOnBattery', 'launchAtLogin']) {
+  for (const k of ['enabled', 'current', 'fps', 'speed', 'mouse', 'pauseOnBattery', 'launchAtLogin', 'autoChange', 'autoFavorites', 'dim', 'nightDim', 'hotkey']) {
     if (patch && k in patch && typeof patch[k] === typeof defaults[k]) clean[k] = patch[k];
   }
   applySettings(clean);
@@ -311,6 +352,11 @@ ipcMain.handle('setCustom', (_e, id, custom) => {
   if (custom) customs[String(id)] = custom; else delete customs[String(id)];
   applySettings({ customs });
 });
+ipcMain.handle('toggleFavorite', (_e, id) => {
+  const has = settings.favorites.includes(id);
+  applySettings({ favorites: has ? settings.favorites.filter((f) => f !== id) : [...settings.favorites, String(id)] });
+});
+ipcMain.handle('random', () => randomWallpaper(false));
 ipcMain.handle('checkUpdate', () => checkUpdate());
 ipcMain.handle('openExternal', (_e, what) => { if (what === 'releases') shell.openExternal(RELEASES_PAGE); });
 
@@ -340,6 +386,8 @@ if (!app.requestSingleInstanceLock()) {
     powerMonitor.on('suspend', setLocked(true));
     powerMonitor.on('resume', setLocked(false));
     setInterval(pollCursor, 33);
+    setInterval(tick, 30000);
+    if (!smoke) syncHotkey();
 
     if (smoke) require('./smoke').run({ app, screen, wallpaperWindows, getGallery: () => gallery, getAttach: () => lastAttach, loadCatalog });
   });

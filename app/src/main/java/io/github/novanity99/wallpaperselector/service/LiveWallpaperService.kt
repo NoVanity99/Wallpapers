@@ -10,6 +10,8 @@ import android.content.SharedPreferences
 import android.graphics.Color
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Bundle
+import android.os.SystemClock
 import android.os.PowerManager
 import android.service.wallpaper.WallpaperService
 import android.view.MotionEvent
@@ -18,6 +20,7 @@ import io.github.novanity99.wallpaperselector.App
 import io.github.novanity99.wallpaperselector.data.CUSTOM_PREFIX
 import io.github.novanity99.wallpaperselector.data.DEFAULT_WALLPAPER
 import io.github.novanity99.wallpaperselector.gl.RenderThread
+import kotlin.math.abs
 
 /** The live wallpaper. Plays whichever wallpaper was picked in the app. */
 class LiveWallpaperService : WallpaperService() {
@@ -32,6 +35,9 @@ class LiveWallpaperService : WallpaperService() {
         private var colors: WallpaperColors? = null
         private var width = 0
         private var height = 0
+        private var lastTap = 0L
+        private var lastTapX = 0
+        private var lastTapY = 0
 
         private val powerReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -71,6 +77,7 @@ class LiveWallpaperService : WallpaperService() {
             renderer.fps = s.fps
             renderer.speed = s.speed
             renderer.touchEnabled = s.touchEnabled
+            renderer.dim = s.effectiveDim()
             val powerSave = (getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode
             renderer.setAnimate(!(s.batterySaver && (lowBattery || powerSave)))
 
@@ -94,6 +101,28 @@ class LiveWallpaperService : WallpaperService() {
                     notifyColorsChanged()
                 }
             }
+            renderer.redraw()
+        }
+
+        /** Switches to another wallpaper; the settings change comes back through [onSharedPreferenceChanged]. */
+        private fun rotate() {
+            val s = app.settings.read()
+            app.repository.pickRandom(s.homeId, s.favorites.takeIf { s.autoFavorites })?.let(app.settings::rotateTo)
+        }
+
+        // The launcher reports taps on empty parts of the home screen.
+        override fun onCommand(action: String?, x: Int, y: Int, z: Int, extras: Bundle?, resultRequested: Boolean): Bundle? {
+            if (action == WallpaperManager.COMMAND_TAP && !isPreview && app.settings.read().doubleTap) {
+                val now = SystemClock.uptimeMillis()
+                val near = abs(x - lastTapX) < DOUBLE_TAP_SLOP && abs(y - lastTapY) < DOUBLE_TAP_SLOP
+                if (now - lastTap < DOUBLE_TAP_MS && near) {
+                    lastTap = 0
+                    rotate()
+                } else {
+                    lastTap = now; lastTapX = x; lastTapY = y
+                }
+            }
+            return super.onCommand(action, x, y, z, extras, resultRequested)
         }
 
         // Lets Android match its theme colours (Material You) to the wallpaper's palette.
@@ -122,7 +151,15 @@ class LiveWallpaperService : WallpaperService() {
         }
 
         // The system calls this with false when the screen turns off or the wallpaper is covered.
-        override fun onVisibilityChanged(visible: Boolean) = renderer.setVisible(visible)
+        override fun onVisibilityChanged(visible: Boolean) {
+            if (visible) {
+                val s = app.settings.read()
+                // Auto-change happens when the wallpaper comes back into view, never mid-animation.
+                if (!isPreview && s.autoChange > 0 && System.currentTimeMillis() - s.lastChange >= s.autoChange * 60_000L) rotate()
+                renderer.dim = s.effectiveDim() // the night setting depends on the time
+            }
+            renderer.setVisible(visible)
+        }
 
         override fun onTouchEvent(event: MotionEvent) = renderer.touch.onEvent(event, width, height)
 
@@ -140,5 +177,7 @@ class LiveWallpaperService : WallpaperService() {
 
     private companion object {
         const val LOW_BATTERY_PERCENT = 15
+        const val DOUBLE_TAP_MS = 350L
+        const val DOUBLE_TAP_SLOP = 150
     }
 }

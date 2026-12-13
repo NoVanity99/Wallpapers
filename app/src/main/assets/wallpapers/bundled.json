@@ -106,6 +106,58 @@
       ]
     },
     {
+      "id": "marble-swirl",
+      "name": "Marble Swirl",
+      "category": "Abstract",
+      "description": "Slow veins of colour folding into each other.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/marble-swirl",
+      "thumbnail": "thumbnail.webp",
+      "size": 26504,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 926
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 24970
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 608
+        }
+      ]
+    },
+    {
+      "id": "moire-rings",
+      "name": "Moir\u00e9",
+      "category": "Abstract",
+      "description": "Two sets of rings sliding over each other.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/moire-rings",
+      "thumbnail": "thumbnail.webp",
+      "size": 13492,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 847
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 12126
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 519
+        }
+      ]
+    },
+    {
       "id": "plasma",
       "name": "Plasma Drift",
       "category": "Abstract",
@@ -206,6 +258,58 @@
         {
           "name": "wallpaper.json",
           "size": 636
+        }
+      ]
+    },
+    {
+      "id": "woven-paths",
+      "name": "Woven Paths",
+      "category": "Abstract",
+      "description": "Curved tracks that join up into endless loops.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/woven-paths",
+      "thumbnail": "thumbnail.webp",
+      "size": 19543,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 884
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 18038
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 621
+        }
+      ]
+    },
+    {
+      "id": "binary-stars",
+      "name": "Binary Stars",
+      "category": "Space",
+      "description": "Two suns circling each other, trading gas.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/binary-stars",
+      "thumbnail": "thumbnail.webp",
+      "size": 10891,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 1013
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 9272
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 606
         }
       ]
     },
@@ -340,6 +444,32 @@
       ]
     },
     {
+      "id": "pulsar",
+      "name": "Pulsar",
+      "category": "Space",
+      "description": "A spinning star sweeping beams across the dark.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/pulsar",
+      "thumbnail": "thumbnail.webp",
+      "size": 11071,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 839
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 9640
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 592
+        }
+      ]
+    },
+    {
       "id": "ringed-planet",
       "name": "Ringed Planet",
       "category": "Space",
@@ -388,6 +518,32 @@
         {
           "name": "wallpaper.json",
           "size": 523
+        }
+      ]
+    },
+    {
+      "id": "supernova",
+      "name": "Supernova",
+      "category": "Space",
+      "description": "The glowing shell of an exploded star.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/supernova",
+      "thumbnail": "thumbnail.webp",
+      "size": 16237,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 943
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 14710
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 584
         }
       ]
     },
@@ -518,6 +674,58 @@
         {
           "name": "wallpaper.json",
           "size": 598
+        }
+      ]
+    },
+    {
+      "id": "desert-dunes",
+      "name": "Desert Dunes",
+      "category": "Nature",
+      "description": "Layers of sand under a low sun.",
+      "interactive": false,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/desert-dunes",
+      "thumbnail": "thumbnail.webp",
+      "size": 5780,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 1085
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 4098
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 597
+        }
+      ]
+    },
+    {
+      "id": "drifting-clouds",
+      "name": "Drifting Clouds",
+      "category": "Nature",
+      "description": "Soft clouds crossing an evening sky.",
+      "interactive": false,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/drifting-clouds",
+      "thumbnail": "thumbnail.webp",
+      "size": 4920,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 712
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 3600
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 608
         }
       ]
     },
@@ -678,6 +886,32 @@
       ]
     },
     {
+      "id": "sunlit-pool",
+      "name": "Sunlit Pool",
+      "category": "Nature",
+      "description": "Light dancing on the bottom of a pool.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/sunlit-pool",
+      "thumbnail": "thumbnail.webp",
+      "size": 13570,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 786
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 12186
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 598
+        }
+      ]
+    },
+    {
       "id": "circuit-board",
       "name": "Circuit Board",
       "category": "Neon/Cyber",
@@ -808,6 +1042,58 @@
       ]
     },
     {
+      "id": "hologram-globe",
+      "name": "Hologram Globe",
+      "category": "Neon/Cyber",
+      "description": "A wireframe planet turning in a projector beam.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/hologram-globe",
+      "thumbnail": "thumbnail.webp",
+      "size": 25108,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 1241
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 23252
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 615
+        }
+      ]
+    },
+    {
+      "id": "laser-show",
+      "name": "Laser Show",
+      "category": "Neon/Cyber",
+      "description": "Beams sweeping through the haze.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/laser-show",
+      "thumbnail": "thumbnail.webp",
+      "size": 8285,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 1103
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 6586
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 596
+        }
+      ]
+    },
+    {
       "id": "neon-skyline",
       "name": "Neon Skyline",
       "category": "Neon/Cyber",
@@ -856,6 +1142,32 @@
         {
           "name": "wallpaper.json",
           "size": 387
+        }
+      ]
+    },
+    {
+      "id": "oscilloscope",
+      "name": "Oscilloscope",
+      "category": "Neon/Cyber",
+      "description": "Glowing traces on a lab screen.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/oscilloscope",
+      "thumbnail": "thumbnail.webp",
+      "size": 11440,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 932
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 9914
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 594
         }
       ]
     },
@@ -1016,6 +1328,32 @@
       ]
     },
     {
+      "id": "orbits",
+      "name": "Orbits",
+      "category": "Minimal",
+      "description": "Small planets on thin tilted rings.",
+      "interactive": false,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/orbits",
+      "thumbnail": "thumbnail.webp",
+      "size": 8091,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 1011
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 6496
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 584
+        }
+      ]
+    },
+    {
       "id": "paper-layers",
       "name": "Paper Layers",
       "category": "Minimal",
@@ -1038,6 +1376,32 @@
         {
           "name": "wallpaper.json",
           "size": 605
+        }
+      ]
+    },
+    {
+      "id": "pendulum-wave",
+      "name": "Pendulum Wave",
+      "category": "Minimal",
+      "description": "A row of weights drifting in and out of step.",
+      "interactive": false,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/pendulum-wave",
+      "thumbnail": "thumbnail.webp",
+      "size": 5236,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 798
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 3826
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 612
         }
       ]
     },
@@ -1094,6 +1458,58 @@
       ]
     },
     {
+      "id": "still-pond",
+      "name": "Still Pond",
+      "category": "Minimal",
+      "description": "Now and then a drop, and rings spreading out.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/still-pond",
+      "thumbnail": "thumbnail.webp",
+      "size": 5127,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 927
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 3582
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 618
+        }
+      ]
+    },
+    {
+      "id": "arcade-stars",
+      "name": "Arcade Starfield",
+      "category": "Retro",
+      "description": "Chunky pixel stars from an old space shooter.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/arcade-stars",
+      "thumbnail": "thumbnail.webp",
+      "size": 12773,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 995
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 11160
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 618
+        }
+      ]
+    },
+    {
       "id": "checker-corridor",
       "name": "Checker Corridor",
       "category": "Retro",
@@ -1142,6 +1558,32 @@
         {
           "name": "wallpaper.json",
           "size": 507
+        }
+      ]
+    },
+    {
+      "id": "halftone-sun",
+      "name": "Halftone Sun",
+      "category": "Retro",
+      "description": "A sun printed in dots, like an old poster.",
+      "interactive": true,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/halftone-sun",
+      "thumbnail": "thumbnail.webp",
+      "size": 44088,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 903
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 42574
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 611
         }
       ]
     },
@@ -1298,6 +1740,32 @@
         {
           "name": "wallpaper.json",
           "size": 505
+        }
+      ]
+    },
+    {
+      "id": "test-card",
+      "name": "Test Card",
+      "category": "Retro",
+      "description": "Colour bars from a TV that's still warming up.",
+      "interactive": false,
+      "version": 1,
+      "format": 1,
+      "path": "wallpapers/test-card",
+      "thumbnail": "thumbnail.webp",
+      "size": 46435,
+      "files": [
+        {
+          "name": "shader.frag",
+          "size": 995
+        },
+        {
+          "name": "thumbnail.webp",
+          "size": 44838
+        },
+        {
+          "name": "wallpaper.json",
+          "size": 602
         }
       ]
     }

@@ -27,6 +27,12 @@ class RenderThread(name: String, header: String, footer: String) {
     var touchEnabled: Boolean
         get() = renderer.touchEnabled
         set(v) { renderer.touchEnabled = v }
+    var dim: Float
+        get() = renderer.dim
+        set(v) { renderer.dim = v }
+
+    /** Draws one frame now, also while the animation is frozen (a setting changed). */
+    fun redraw() = post { frame(System.nanoTime(), true) }
 
     // Everything below is only touched on the render thread.
     private var choreographer: Choreographer? = null

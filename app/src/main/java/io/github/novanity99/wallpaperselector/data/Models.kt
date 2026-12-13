@@ -83,6 +83,8 @@ data class Custom(
     val contrast: Float = 1f,
     val saturation: Float = 1f,
     val vignette: Float = 0f,
+    /** Hue rotation in degrees, -180..180. */
+    val hue: Float = 0f,
     /** Replacement colours as ARGB ints, by slot; null = keep the wallpaper's own. */
     val colors: List<Int?> = listOf(null, null, null, null),
     val params: Map<String, Float> = emptyMap(),
@@ -90,7 +92,7 @@ data class Custom(
     fun toJson(): String = JSONObject()
         .put("touch", touch).put("speed", speed.toDouble()).put("quality", quality.toDouble())
         .put("brightness", brightness.toDouble()).put("contrast", contrast.toDouble())
-        .put("saturation", saturation.toDouble()).put("vignette", vignette.toDouble())
+        .put("saturation", saturation.toDouble()).put("vignette", vignette.toDouble()).put("hue", hue.toDouble())
         .put("colors", JSONArray().also { a -> colors.forEach { a.put(it ?: JSONObject.NULL) } })
         .put("params", JSONObject().also { o -> params.forEach { (k, v) -> o.put(k, v.toDouble()) } })
         .toString()
@@ -108,6 +110,7 @@ data class Custom(
                 contrast = o.optDouble("contrast", 1.0).toFloat(),
                 saturation = o.optDouble("saturation", 1.0).toFloat(),
                 vignette = o.optDouble("vignette", 0.0).toFloat(),
+                hue = o.optDouble("hue", 0.0).toFloat(),
                 colors = (0 until 4).map { i -> if (c == null || c.isNull(i)) null else c.optInt(i) },
                 params = buildMap { p?.keys()?.forEach { k -> put(k, p.optDouble(k, 0.0).toFloat()) } },
             )
@@ -129,6 +132,8 @@ class WallpaperDef(
     val touch: Boolean = true,
     /** brightness, contrast, saturation, vignette */
     val adjust: FloatArray = floatArrayOf(1f, 1f, 1f, 0f),
+    /** Hue rotation in radians. */
+    val hue: Float = 0f,
 ) {
     /** The same wallpaper with the user's changes applied. */
     fun customized(c: Custom?): WallpaperDef {
@@ -145,6 +150,7 @@ class WallpaperDef(
             id, version, newColors, speed * c.speed, (renderScale * c.quality).coerceIn(0.2f, 1f),
             params + c.params.filterKeys { it in params }, shader, controls, c.touch,
             floatArrayOf(c.brightness, c.contrast, c.saturation, c.vignette),
+            Math.toRadians(c.hue.toDouble()).toFloat(),
         )
     }
 

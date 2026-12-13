@@ -22,7 +22,23 @@ data class SettingsState(
     val previewId: String,
     val autoUpdateCheck: Boolean,
     val touchEnabled: Boolean,
-)
+    /** 0 (none) to 0.8: darkens every wallpaper. */
+    val dim: Float,
+    val nightDim: Boolean,
+    /** Minutes between automatic wallpaper changes, 0 = off. */
+    val autoChange: Int,
+    val autoFavorites: Boolean,
+    val lastChange: Long,
+    val doubleTap: Boolean,
+    val favorites: Set<String>,
+) {
+    /** The dimming to use right now, with the night setting applied. */
+    fun effectiveDim(): Float {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val night = nightDim && (hour >= 22 || hour < 6)
+        return (1f - (1f - dim) * (if (night) 0.55f else 1f)).coerceIn(0f, 0.9f)
+    }
+}
 
 /** App settings. Shared with the wallpaper service, which lives in the same process. */
 class Settings(context: Context) {
@@ -40,6 +56,13 @@ class Settings(context: Context) {
         previewId = prefs.getString("previewId", DEFAULT_WALLPAPER)!!,
         autoUpdateCheck = prefs.getBoolean("autoUpdateCheck", true),
         touchEnabled = prefs.getBoolean("touchEnabled", true),
+        dim = prefs.getFloat("dim", 0f),
+        nightDim = prefs.getBoolean("nightDim", false),
+        autoChange = prefs.getInt("autoChange", 0),
+        autoFavorites = prefs.getBoolean("autoFavorites", false),
+        lastChange = prefs.getLong("lastChange", 0L),
+        doubleTap = prefs.getBoolean("doubleTap", false),
+        favorites = prefs.getStringSet("favorites", emptySet())!!.toSet(),
     )
 
     private fun readCustoms(): Map<String, Custom> = prefs.all
@@ -79,7 +102,24 @@ class Settings(context: Context) {
     fun setLivePreviews(v: Boolean) = edit { putBoolean("livePreviews", v) }
 
     /** Remembers which wallpaper the service should play on the home and/or lock screen. */
+    fun setDim(v: Float) = edit { putFloat("dim", v) }
+    fun setNightDim(v: Boolean) = edit { putBoolean("nightDim", v) }
+    fun setAutoChange(minutes: Int) = edit { putInt("autoChange", minutes).putLong("lastChange", System.currentTimeMillis()) }
+    fun setAutoFavorites(v: Boolean) = edit { putBoolean("autoFavorites", v) }
+    fun setDoubleTap(v: Boolean) = edit { putBoolean("doubleTap", v) }
+
+    fun toggleFavorite(id: String) = edit {
+        val now = read().favorites
+        putStringSet("favorites", if (id in now) now - id else now + id)
+    }
+
+    /** Switches the home and lock screen to [id] without opening a preview (auto-change, double-tap). */
+    fun rotateTo(id: String) = edit {
+        putString("homeId", id).putString("lockId", id).putLong("lastChange", System.currentTimeMillis())
+    }
+
     fun selectWallpaper(id: String, home: Boolean, lock: Boolean) = edit {
+        putLong("lastChange", System.currentTimeMillis())
         putString("previewId", id)
         if (home) putString("homeId", id)
         if (lock) putString("lockId", id)

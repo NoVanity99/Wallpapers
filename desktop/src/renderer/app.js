@@ -9,7 +9,7 @@
   let selected = byId.has(state.current) ? state.current : catalog.wallpapers[0].id;
 
   const engine = new WallpaperEngine($('preview'), catalog.header, catalog.footer);
-  const DEFAULT = { touch: true, speed: 1, quality: 1, brightness: 1, contrast: 1, saturation: 1, vignette: 0, colors: [], params: {} };
+  const DEFAULT = { touch: true, speed: 1, quality: 1, brightness: 1, contrast: 1, saturation: 1, vignette: 0, hue: 0, colors: [], params: {} };
   const customOf = (id) => ({ ...DEFAULT, ...(state.customs[id] || {}) });
   const isDefault = (c) => JSON.stringify({ ...c, colors: (c.colors || []).filter(Boolean) }) === JSON.stringify(DEFAULT);
   const usesTouch = (def) => def.interactive !== false && /u_touch|u_taps|ripples\s*\(/.test(def.shaderText);
@@ -29,6 +29,7 @@
     engine.fps = state.fps;
     engine.speed = state.speed;
     engine.touchEnabled = state.mouse;
+    engine.dim = state.effectiveDim;
     engine.paused = document.hidden || !$('settings').hidden;
   }
 
@@ -37,21 +38,38 @@
   function renderChips() {
     const box = $('chips');
     box.textContent = '';
-    for (const name of ['All', ...catalog.categories]) {
+    const chip = (text, active, onclick) => {
       const b = document.createElement('button');
-      b.className = 'chip' + (name === category ? ' active' : '');
-      b.textContent = name;
-      b.onclick = () => { category = name; renderChips(); renderGrid(); };
+      b.className = 'chip' + (active ? ' active' : '');
+      b.textContent = text;
+      b.onclick = onclick;
       box.appendChild(b);
-    }
+    };
+    chip('\u{1F3B2} Surprise me', false, () => {
+      const list = visible();
+      if (!list.length) return;
+      selected = list[Math.floor(Math.random() * list.length)].id;
+      renderGrid(); renderDetail();
+      const card = document.querySelector('.card.selected');
+      if (card) card.scrollIntoView({ block: 'nearest' });
+    });
+    chip('\u2665 Favourites', category === 'Favourites', () => { category = category === 'Favourites' ? 'All' : 'Favourites'; renderChips(); renderGrid(); });
+    for (const name of ['All', ...catalog.categories]) chip(name, name === category, () => { category = name; renderChips(); renderGrid(); });
+  }
+
+  function visible() {
+    const q = query.trim().toLowerCase();
+    return catalog.wallpapers.filter((w) =>
+      (category === 'All' || (category === 'Favourites' ? state.favorites.includes(w.id) : w.category === category)) &&
+      (!q || (w.name + ' ' + w.category + ' ' + (w.description || '')).toLowerCase().includes(q)));
   }
 
   function renderGrid() {
     const grid = $('grid');
     grid.textContent = '';
-    const q = query.trim().toLowerCase();
-    const list = catalog.wallpapers.filter((w) => (category === 'All' || w.category === category) &&
-      (!q || (w.name + ' ' + w.category + ' ' + (w.description || '')).toLowerCase().includes(q)));
+    const list = visible();
+    $('empty').textContent = category === 'Favourites' && !state.favorites.length
+      ? 'No favourites yet. Pick a wallpaper and click the heart.' : 'No wallpapers match.';
     for (const w of list) {
       const card = document.createElement('button');
       card.className = 'card' + (w.id === selected ? ' selected' : '');
@@ -67,6 +85,11 @@
         const badge = document.createElement('i');
         badge.className = 'badge'; badge.textContent = 'In use';
         card.appendChild(badge);
+      }
+      if (state.favorites.includes(w.id)) {
+        const fav = document.createElement('i');
+        fav.className = 'fav'; fav.textContent = '\u2665';
+        card.appendChild(fav);
       }
       card.onclick = () => { selected = w.id; renderGrid(); renderDetail(); };
       card.ondblclick = () => window.api.set({ current: w.id, enabled: true });
@@ -101,6 +124,10 @@
     $('d-name').textContent = def.name;
     $('d-meta').textContent = def.category + (usesTouch(def) ? ' · Reacts to the mouse' : '');
     $('d-desc').textContent = def.description || '';
+    const fav = state.favorites.includes(selected);
+    $('d-fav').textContent = fav ? '\u2665' : '\u2661';
+    $('d-fav').setAttribute('aria-pressed', fav);
+    $('d-fav').title = fav ? 'Remove from favourites' : 'Add to favourites';
     const inUse = state.current === selected && state.enabled;
     $('d-set').textContent = inUse ? 'This is your wallpaper' : 'Set as wallpaper';
     $('d-set').disabled = inUse;
@@ -130,6 +157,7 @@
     const box = $('d-sliders');
     box.textContent = '';
     const times = (v) => v.toFixed(2) + '×';
+    slider(box, 'Shift all colours', c.hue, -180, 180, (v) => saveCustom({ hue: v }), (v) => Math.round(v) + '\u00b0');
     slider(box, 'Speed', c.speed, 0, 3, (v) => saveCustom({ speed: v }), times);
     const params = def.parameters || {};
     for (const key of Object.keys(def.controls || {})) {
@@ -148,6 +176,32 @@
     applyPreview();
   }
 
+  // HSV helpers for "Shuffle colours": each colour keeps its own saturation and brightness
+  // (dark backgrounds stay dark) and gets a hue from a random colour-wheel scheme.
+  function toHsv(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.substr(i, 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h * 60, max ? d / max : 0, max];
+  }
+  function toHex(h, s, v) {
+    const f = (n) => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); };
+    return '#' + f(5) + f(3) + f(1);
+  }
+  $('d-shuffle').onclick = () => {
+    const def = byId.get(selected);
+    const base = def.colors && def.colors.length ? def.colors : ['#000000', '#ffffff'];
+    const schemes = [[0, 30, 60, -30], [0, 180, 30, 210], [0, 120, 240, 60], [0, 0, 150, 210]];
+    const scheme = schemes[Math.floor(Math.random() * schemes.length)], start = Math.random() * 360;
+    saveCustom({ hue: 0, colors: [0, 1, 2, 3].map((i) => {
+      let [, s, v] = toHsv(base[i % base.length]);
+      if (s < 0.15 && v > 0.25 && v < 0.9) s = 0.35; // greys have no hue to change
+      return toHex((start + scheme[i] + 360) % 360, s, v);
+    }) });
+    renderDetail();
+  };
+  $('d-fav').onclick = () => window.api.toggleFavorite(selected);
   $('d-set').onclick = () => window.api.set({ current: selected, enabled: true });
   $('d-touch').onchange = () => { saveCustom({ touch: $('d-touch').checked }); renderDetail(); };
   $('d-reset').onclick = () => {
@@ -172,6 +226,16 @@
     $('s-speed').value = state.speed;
     $('s-speed-out').textContent = state.speed.toFixed(2) + '×';
     $('s-battery').checked = state.pauseOnBattery;
+    $('s-autofav').checked = state.autoFavorites;
+    $('s-autofav-hint').textContent = state.favorites.length
+      ? 'Automatic changes and the shortcut pick from your ' + state.favorites.length + ' favourites only.'
+      : 'You have no favourites yet, so all wallpapers are used.';
+    $('s-hotkey').checked = state.hotkey;
+    $('s-hotkey-hint').textContent = state.hotkeyLabel.split('+').join(' + ') + ' switches to a random wallpaper from anywhere.';
+    if (document.activeElement !== $('s-dim')) $('s-dim').value = state.dim;
+    $('s-dim-out').textContent = Math.round(state.dim * 100) + '% darker';
+    $('s-night').checked = state.nightDim;
+    for (const b of document.querySelectorAll('[data-auto]')) b.classList.toggle('active', Number(b.dataset.auto) === state.autoChange);
     $('s-login').checked = state.launchAtLogin;
     for (const b of document.querySelectorAll('[data-fps]')) b.classList.toggle('active', Number(b.dataset.fps) === state.fps);
     if (!$('s-update-text').textContent) $('s-update-text').textContent = 'You have version ' + state.version + '.';
@@ -183,6 +247,11 @@
 
   $('s-enabled').onchange = (e) => window.api.set({ enabled: e.target.checked });
   $('s-mouse').onchange = (e) => window.api.set({ mouse: e.target.checked });
+  $('s-autofav').onchange = (e) => window.api.set({ autoFavorites: e.target.checked });
+  $('s-hotkey').onchange = (e) => window.api.set({ hotkey: e.target.checked });
+  $('s-night').onchange = (e) => window.api.set({ nightDim: e.target.checked });
+  $('s-dim').oninput = (e) => window.api.set({ dim: Number(e.target.value) });
+  for (const b of document.querySelectorAll('[data-auto]')) b.onclick = () => window.api.set({ autoChange: Number(b.dataset.auto) });
   $('s-battery').onchange = (e) => window.api.set({ pauseOnBattery: e.target.checked });
   $('s-login').onchange = (e) => window.api.set({ launchAtLogin: e.target.checked });
   $('s-speed').oninput = (e) => { $('s-speed-out').textContent = Number(e.target.value).toFixed(2) + '×'; window.api.set({ speed: Number(e.target.value) }); };

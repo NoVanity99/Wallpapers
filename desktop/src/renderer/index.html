@@ -25,7 +25,7 @@
   </section>
   <aside id="detail">
     <div id="preview-box"><canvas id="preview"></canvas></div>
-    <h2 id="d-name"></h2>
+    <div class="section-head"><h2 id="d-name"></h2><button id="d-fav" class="heart" aria-pressed="false"></button></div>
     <p id="d-meta"></p>
     <p id="d-desc"></p>
     <button id="d-set" class="primary"></button>
@@ -35,6 +35,7 @@
     </label>
     <div class="section-head"><h3>Customize</h3><button id="d-reset" class="link">Reset</button></div>
     <div id="d-colors"></div>
+    <button id="d-shuffle" class="link">Shuffle colours</button>
     <div id="d-sliders"></div>
   </aside>
 </main>
@@ -43,6 +44,12 @@
   <div class="settings-col">
     <label class="switch-row"><span><b>Show animated wallpaper</b><small>Turn off to get your normal desktop picture back.</small></span><input type="checkbox" id="s-enabled"></label>
     <label class="switch-row"><span><b>React to the mouse</b><small>Turn off to make every wallpaper ignore the mouse. Each wallpaper also has its own switch.</small></span><input type="checkbox" id="s-mouse"></label>
+    <div class="switch-row"><span><b>Change wallpaper automatically</b><small>Switches to a random wallpaper this often.</small></span>
+      <span class="choice"><button data-auto="0">Off</button><button data-auto="15">15 min</button><button data-auto="60">1 h</button><button data-auto="360">6 h</button><button data-auto="1440">Daily</button></span></div>
+    <label class="switch-row"><span><b>Only use favourites</b><small id="s-autofav-hint"></small></span><input type="checkbox" id="s-autofav"></label>
+    <label class="switch-row"><span><b>Keyboard shortcut</b><small id="s-hotkey-hint"></small></span><input type="checkbox" id="s-hotkey"></label>
+    <div class="slider-row"><span><b>Dim wallpapers</b><output id="s-dim-out"></output></span><input type="range" id="s-dim" min="0" max="0.8" step="0.05"></div>
+    <label class="switch-row"><span><b>Dim more at night</b><small>Darkens the wallpaper further between 10 pm and 6 am.</small></span><input type="checkbox" id="s-night"></label>
     <div class="slider-row"><span><b>Animation speed</b><output id="s-speed-out"></output></span><input type="range" id="s-speed" min="0.25" max="2" step="0.05"></div>
     <div class="switch-row"><span><b>Frame rate limit</b><small>30 fps uses roughly half the power of 60 fps.</small></span>
       <span class="choice"><button data-fps="30">30 fps</button><button data-fps="60">60 fps</button></span></div>

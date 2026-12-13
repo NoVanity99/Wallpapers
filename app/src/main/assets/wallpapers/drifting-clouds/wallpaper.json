@@ -1,0 +1,35 @@
+{
+  "id": "drifting-clouds",
+  "name": "Drifting Clouds",
+  "category": "Nature",
+  "description": "Soft clouds crossing an evening sky.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": false,
+  "colors": [
+    "#3a6ea5",
+    "#ffb4a2",
+    "#fff5ee",
+    "#b5838d"
+  ],
+  "speed": 1.0,
+  "renderScale": 0.6,
+  "parameters": {
+    "cover": 1,
+    "soft": 1
+  },
+  "controls": {
+    "cover": {
+      "label": "Cloud cover",
+      "min": 0,
+      "max": 2
+    },
+    "soft": {
+      "label": "Softness",
+      "min": 0.2,
+      "max": 2
+    }
+  }
+}

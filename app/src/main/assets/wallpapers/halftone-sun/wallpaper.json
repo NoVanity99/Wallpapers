@@ -1,0 +1,35 @@
+{
+  "id": "halftone-sun",
+  "name": "Halftone Sun",
+  "category": "Retro",
+  "description": "A sun printed in dots, like an old poster.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#fdf0d5",
+    "#f9dcc4",
+    "#c1121f",
+    "#003049"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "dots": 1,
+    "pulse": 1
+  },
+  "controls": {
+    "dots": {
+      "label": "Dot density",
+      "min": 0.4,
+      "max": 2.5
+    },
+    "pulse": {
+      "label": "Pulse speed",
+      "min": 0,
+      "max": 4
+    }
+  }
+}

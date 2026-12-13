@@ -1,0 +1,35 @@
+{
+  "id": "binary-stars",
+  "name": "Binary Stars",
+  "category": "Space",
+  "description": "Two suns circling each other, trading gas.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#02030f",
+    "#1b2a6b",
+    "#ffb347",
+    "#7fd8ff"
+  ],
+  "speed": 1.0,
+  "renderScale": 0.85,
+  "parameters": {
+    "orbit": 1,
+    "glow": 1
+  },
+  "controls": {
+    "orbit": {
+      "label": "Orbit size",
+      "min": 0.4,
+      "max": 2
+    },
+    "glow": {
+      "label": "Glow",
+      "min": 0.3,
+      "max": 2.5
+    }
+  }
+}

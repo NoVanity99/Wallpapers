@@ -1,0 +1,29 @@
+{
+  "id": "moire-rings",
+  "name": "Moir\u00e9",
+  "category": "Abstract",
+  "description": "Two sets of rings sliding over each other.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#10002b",
+    "#7b2cbf",
+    "#ff9e00",
+    "#e0aaff"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "density": 1
+  },
+  "controls": {
+    "density": {
+      "label": "Ring density",
+      "min": 0.3,
+      "max": 2.5
+    }
+  }
+}

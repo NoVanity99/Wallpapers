@@ -1,0 +1,35 @@
+{
+  "id": "test-card",
+  "name": "Test Card",
+  "category": "Retro",
+  "description": "Colour bars from a TV that's still warming up.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": false,
+  "colors": [
+    "#e9c46a",
+    "#2a9d8f",
+    "#e76f51",
+    "#264653"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "scan": 1,
+    "wobble": 1
+  },
+  "controls": {
+    "scan": {
+      "label": "Scan lines",
+      "min": 0,
+      "max": 2
+    },
+    "wobble": {
+      "label": "Wobble",
+      "min": 0,
+      "max": 4
+    }
+  }
+}

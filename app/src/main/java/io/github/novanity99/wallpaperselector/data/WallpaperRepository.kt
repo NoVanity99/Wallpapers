@@ -177,6 +177,13 @@ class WallpaperRepository(private val context: Context) {
         }
     }
 
+    /** A random wallpaper that is on the device and isn't [current]; from [favorites] when any of those are available. */
+    fun pickRandom(current: String?, favorites: Set<String>?): String? {
+        val available = items.value.filter { it.available }.map { it.entry.id }
+        val pool = available.filter { favorites != null && it in favorites }.ifEmpty { available }
+        return (pool - setOfNotNull(current)).randomOrNull() ?: pool.firstOrNull()
+    }
+
     /** Loads a wallpaper that is on the device (downloaded copy first, then the bundled one). */
     fun loadLocal(id: String): WallpaperDef? {
         val dir = File(wallpapersDir, id)

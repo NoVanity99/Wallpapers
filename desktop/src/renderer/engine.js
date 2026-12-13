@@ -11,7 +11,7 @@
 
   /** A wallpaper definition with the user's changes applied. */
   function customized(def, custom) {
-    const c = Object.assign({ touch: true, speed: 1, quality: 1, brightness: 1, contrast: 1, saturation: 1, vignette: 0, colors: [], params: {} }, custom || {});
+    const c = Object.assign({ touch: true, speed: 1, quality: 1, brightness: 1, contrast: 1, saturation: 1, vignette: 0, hue: 0, colors: [], params: {} }, custom || {});
     const base = def.colors && def.colors.length ? def.colors : ['#000000', '#ffffff'];
     const colors = [0, 1, 2, 3].map((i) => c.colors[i] || base[i % base.length]);
     const params = Object.assign({}, def.parameters || {});
@@ -21,6 +21,7 @@
       speed: (def.speed ?? 1) * c.speed,
       scale: Math.min(1, Math.max(0.2, (def.renderScale ?? 1) * c.quality)),
       adjust: [c.brightness, c.contrast, c.saturation, c.vignette],
+      hue: (c.hue || 0) * Math.PI / 180,
     };
   }
 
@@ -35,6 +36,7 @@
       this.frozen = false;      // keep the picture, stop the animation
       this.touchEnabled = true; // the app-wide switch
       this.scaleMultiplier = 1;
+      this.dim = 0;             // app-wide dimming, 0 none .. 1 black
       this.frames = 0;
       this.error = null;
       this.time = 0;
@@ -165,6 +167,7 @@
       gl.uniform3f(this.u('u_touch'), t.x, t.y, touchOn ? t.presence : 0);
       gl.uniform4fv(this.u('u_taps[0]'), touchOn ? this.taps : NO_TAPS);
       gl.uniform4fv(this.u('u_adjust'), d ? d.adjust : [1, 1, 1, 0]);
+      gl.uniform2f(this.u('u_fx'), d ? d.hue : 0, this.dim);
       if (d) {
         for (let i = 0; i < 4; i++) gl.uniform3fv(this.u('u_color' + (i + 1)), rgb(d.colors[i]));
         for (const k of Object.keys(d.params)) gl.uniform1f(this.u('u_' + k), d.params[k]);

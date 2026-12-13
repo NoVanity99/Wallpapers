@@ -53,6 +53,7 @@ const W = 360, H = 640;
         gl.uniform1f(u('u_time'), time);
         gl.uniform1f(u('u_offset'), .5);
         gl.uniform4f(u('u_adjust'), 1, 1, 1, 0);
+        gl.uniform2f(u('u_fx'), 0, 0);
         gl.uniform3f(u('u_touch'), .5, .55, touch ? 1 : 0);
         gl.uniform4fv(u('u_taps[0]'), touch ? [.4, .35, .45, 1, .7, .7, 1.1, 1, 0, 0, 99, 0, 0, 0, 99, 0] : [0, 0, 99, 0, 0, 0, 99, 0, 0, 0, 99, 0, 0, 0, 99, 0]);
         const cols = def.colors && def.colors.length ? def.colors : ['#000000', '#ffffff'];

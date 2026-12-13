@@ -5,6 +5,8 @@ contextBridge.exposeInMainWorld('api', {
   state: () => ipcRenderer.invoke('state'),
   set: (patch) => ipcRenderer.invoke('set', patch),
   setCustom: (id, custom) => ipcRenderer.invoke('setCustom', id, custom),
+  toggleFavorite: (id) => ipcRenderer.invoke('toggleFavorite', id),
+  random: () => ipcRenderer.invoke('random'),
   checkUpdate: () => ipcRenderer.invoke('checkUpdate'),
   openExternal: (what) => ipcRenderer.invoke('openExternal', what),
   onState: (fn) => ipcRenderer.on('state', (_e, s) => fn(s)),

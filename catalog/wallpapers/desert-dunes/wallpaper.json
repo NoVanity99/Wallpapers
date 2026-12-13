@@ -1,0 +1,35 @@
+{
+  "id": "desert-dunes",
+  "name": "Desert Dunes",
+  "category": "Nature",
+  "description": "Layers of sand under a low sun.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": false,
+  "colors": [
+    "#f4a259",
+    "#f7d08a",
+    "#e07a5f",
+    "#fff1d0"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "height": 1,
+    "haze": 1
+  },
+  "controls": {
+    "height": {
+      "label": "Dune height",
+      "min": 0.5,
+      "max": 1.6
+    },
+    "haze": {
+      "label": "Haze",
+      "min": 0,
+      "max": 2
+    }
+  }
+}

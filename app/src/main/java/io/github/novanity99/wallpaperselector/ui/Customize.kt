@@ -104,6 +104,9 @@ fun CustomizePanel(base: WallpaperDef, interactive: Boolean, custom: Custom, onC
                 }
             }
 
+            LabeledSlider("Shift all colours", custom.hue, -180f..180f, { onChange(custom.copy(hue = it)) }, "°")
+            TextButton(onClick = { onChange(custom.copy(colors = shuffledColors(base), hue = 0f)) }) { Text("Shuffle colours") }
+
             SectionLabel("Motion")
             LabeledSlider("Speed", custom.speed, 0f..3f, { onChange(custom.copy(speed = it)) }, "×")
 
@@ -169,4 +172,25 @@ private fun ColorDialog(initial: Int, onDismiss: () -> Unit, onDefault: () -> Un
         confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
         dismissButton = { TextButton(onClick = onDefault) { Text("Use original") } },
     )
+}
+
+/**
+ * A new random palette: every colour keeps its own saturation and brightness (so dark backgrounds
+ * stay dark) and gets a hue from a random colour-wheel scheme.
+ */
+private fun shuffledColors(base: WallpaperDef): List<Int?> {
+    val start = (0 until 360).random().toFloat()
+    val scheme = listOf(
+        floatArrayOf(0f, 30f, 60f, -30f),    // neighbours
+        floatArrayOf(0f, 180f, 30f, 210f),   // opposites
+        floatArrayOf(0f, 120f, 240f, 60f),   // triangle
+        floatArrayOf(0f, 0f, 150f, 210f),    // one colour and its split opposite
+    ).random()
+    return (0 until 4).map { i ->
+        val hsv = FloatArray(3).also { AndroidColor.colorToHSV(base.colorInt(i), it) }
+        hsv[0] = (start + scheme[i] + 360f) % 360f
+        // Greys have no hue to change: give the lighter ones a little colour.
+        if (hsv[1] < 0.15f && hsv[2] > 0.25f && hsv[2] < 0.9f) hsv[1] = 0.35f
+        AndroidColor.HSVToColor(hsv)
+    }
 }

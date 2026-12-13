@@ -60,6 +60,11 @@ import io.github.novanity99.wallpaperselector.data.THEME_LIGHT
 import io.github.novanity99.wallpaperselector.data.THEME_SYSTEM
 import io.github.novanity99.wallpaperselector.data.WallpaperItem
 import kotlin.math.roundToInt
+import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.rounded.Casino
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.foundation.layout.size
 
 @Composable
 private fun ScreenTitle(text: String) {
@@ -81,12 +86,14 @@ fun BrowseScreen(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
+    var favoritesOnly by rememberSaveable { mutableStateOf(false) }
     val focus = LocalFocusManager.current
 
-    val sections = remember(items, query, category) {
+    val sections = remember(items, query, category, favoritesOnly, settings.favorites) {
         val q = query.trim()
         val filtered = items.filter {
             (category == null || it.entry.category == category) &&
+                (!favoritesOnly || it.entry.id in settings.favorites) &&
                 (q.isEmpty() || it.entry.name.contains(q, true) || it.entry.category.contains(q, true) ||
                     it.entry.description.contains(q, true))
         }
@@ -115,6 +122,15 @@ fun BrowseScreen(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            AssistChip(
+                onClick = { sections.flatMap { it.second }.randomOrNull()?.let(onOpen) },
+                label = { Text("Surprise me") },
+                leadingIcon = { Icon(Icons.Rounded.Casino, null, Modifier.size(18.dp)) },
+            )
+            FilterChip(
+                selected = favoritesOnly, onClick = { favoritesOnly = !favoritesOnly }, label = { Text("Favourites") },
+                leadingIcon = { Icon(if (favoritesOnly) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null, Modifier.size(18.dp)) },
+            )
             FilterChip(selected = category == null, onClick = { category = null }, label = { Text("All") })
             CATEGORIES.forEach { c ->
                 FilterChip(selected = category == c, onClick = { category = if (category == c) null else c }, label = { Text(c) })
@@ -138,7 +154,13 @@ fun BrowseScreen(
         }
         PullToRefreshBox(isRefreshing = status == CatalogStatus.Loading, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
             if (sections.isEmpty()) {
-                EmptyMessage(if (items.isEmpty()) "No wallpapers yet" else "No wallpapers match your search")
+                EmptyMessage(
+                    when {
+                        items.isEmpty() -> "No wallpapers yet"
+                        favoritesOnly && settings.favorites.isEmpty() -> "No favourites yet. Open a wallpaper and tap the heart."
+                        else -> "No wallpapers match"
+                    },
+                )
             } else {
                 WallpaperGrid(sections, live, settings, onOpen, Modifier.fillMaxSize())
             }
@@ -232,6 +254,41 @@ fun SettingsScreen(settings: SettingsState) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         ScreenTitle("Settings")
         Column(Modifier.widthIn(max = 640.dp)) {
+            SettingBlock(
+                "Change wallpaper automatically",
+                if (settings.autoChange == 0) "Off. Pick how often to switch to another wallpaper."
+                else "Switches to a random wallpaper when you come back to the home screen after this long.",
+            ) {
+                Choice(
+                    listOf(0 to "Off", 15 to "15 min", 60 to "1 h", 360 to "6 h", 1440 to "Daily"),
+                    settings.autoChange, store::setAutoChange,
+                )
+            }
+            SettingBlock(
+                "Only use favourites",
+                if (settings.favorites.isEmpty()) "For automatic changes and double-tap. You have no favourites yet, so all wallpapers are used."
+                else "For automatic changes and double-tap: pick from your ${settings.favorites.size} favourites only.",
+                trailing = { Switch(checked = settings.autoFavorites, onCheckedChange = store::setAutoFavorites) },
+            )
+            SettingBlock(
+                "Double-tap to change",
+                "Double-tap an empty spot on the home screen to jump to another wallpaper. Works on launchers that pass taps to the wallpaper.",
+                trailing = { Switch(checked = settings.doubleTap, onCheckedChange = store::setDoubleTap) },
+            )
+            var dim by remember(settings.dim) { mutableFloatStateOf(settings.dim) }
+            SettingBlock("Dim wallpapers", "${(dim * 100).roundToInt()}% darker · makes icons and widgets easier to read") {
+                Slider(
+                    value = dim,
+                    onValueChange = { dim = (it * 20).roundToInt() / 20f },
+                    onValueChangeFinished = { store.setDim(dim) },
+                    valueRange = 0f..0.8f,
+                )
+            }
+            SettingBlock(
+                "Dim more at night",
+                "Darkens the wallpaper further between 10 pm and 6 am.",
+                trailing = { Switch(checked = settings.nightDim, onCheckedChange = store::setNightDim) },
+            )
             var speed by remember(settings.speed) { mutableFloatStateOf(settings.speed) }
             SettingBlock("Animation speed", "${"%.2f".format(speed)}× · applies to the wallpaper and previews") {
                 Slider(
@@ -241,8 +298,8 @@ fun SettingsScreen(settings: SettingsState) {
                     valueRange = 0.25f..2f,
                 )
             }
-            SettingBlock("Frame rate limit", "30 fps uses roughly half the power of 60 fps.") {
-                Choice(listOf(30 to "30 fps", 60 to "60 fps"), settings.fps, store::setFps)
+            SettingBlock("Frame rate limit", "30 fps uses roughly half the power of 60 fps. Max follows the screen (90 or 120 Hz phones).") {
+                Choice(listOf(30 to "30 fps", 60 to "60 fps", 120 to "Max"), settings.fps, store::setFps)
             }
             SettingBlock(
                 "Battery saver",

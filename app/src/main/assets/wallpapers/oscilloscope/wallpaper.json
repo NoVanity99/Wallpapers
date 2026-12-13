@@ -1,0 +1,35 @@
+{
+  "id": "oscilloscope",
+  "name": "Oscilloscope",
+  "category": "Neon/Cyber",
+  "description": "Glowing traces on a lab screen.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": true,
+  "colors": [
+    "#020a06",
+    "#0b3d2e",
+    "#39ff14",
+    "#00e5ff"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "freq": 1,
+    "glow": 1
+  },
+  "controls": {
+    "freq": {
+      "label": "Frequency",
+      "min": 0.3,
+      "max": 3
+    },
+    "glow": {
+      "label": "Glow",
+      "min": 0.3,
+      "max": 3
+    }
+  }
+}

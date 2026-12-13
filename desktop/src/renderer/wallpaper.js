@@ -13,6 +13,7 @@
     engine.fps = state.fps;
     engine.speed = state.speed;
     engine.touchEnabled = state.mouse;
+    engine.dim = state.effectiveDim;
     engine.frozen = state.frozen;
     engine.paused = state.paused;
   }

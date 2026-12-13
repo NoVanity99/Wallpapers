@@ -1,0 +1,35 @@
+{
+  "id": "orbits",
+  "name": "Orbits",
+  "category": "Minimal",
+  "description": "Small planets on thin tilted rings.",
+  "version": 1,
+  "format": 1,
+  "shader": "shader.frag",
+  "thumbnail": "thumbnail.webp",
+  "interactive": false,
+  "colors": [
+    "#0d1b2a",
+    "#415a77",
+    "#e0e1dd",
+    "#ffb703"
+  ],
+  "speed": 1.0,
+  "renderScale": 1.0,
+  "parameters": {
+    "rings": 5,
+    "tilt": 0.45
+  },
+  "controls": {
+    "rings": {
+      "label": "Rings",
+      "min": 1,
+      "max": 8
+    },
+    "tilt": {
+      "label": "Tilt",
+      "min": 0.15,
+      "max": 1
+    }
+  }
+}

@@ -3,12 +3,14 @@
 An Android app for browsing, downloading, previewing and setting animated (live) wallpapers, plus a [Windows and Mac version](#windows-and-mac) that plays the same wallpapers on the desktop.
 Every wallpaper is a small OpenGL ES shader, so it stays a few kilobytes, loops forever and is sharp at any resolution.
 
-- 50 original wallpapers in six categories (Abstract, Space, Nature, Neon/Cyber, Minimal, Retro), at least eight in each; most react to touch
-- Every wallpaper can be customized: touch on/off, colours, speed, its own sliders, brightness, contrast, saturation, sharpness
+- 68 original wallpapers in six categories (Abstract, Space, Nature, Neon/Cyber, Minimal, Retro), eleven or more in each; most react to touch
+- Every wallpaper can be customized: touch on/off, colours (pick, shuffle or shift them all), speed, its own sliders, brightness, contrast, saturation, sharpness
+- Favourites, "Surprise me", automatic wallpaper changes, double-tap the home screen to change, dimming with a night mode
+- [Android Auto](#android-auto): browse and switch the phone's wallpaper from the car screen
 - Live previews, search, category filters, offline downloads, a "My Wallpapers" tab
 - Built-in updater that installs the newest build from this repository's GitHub Releases
 - Home screen, lock screen or both (separate lock screen wallpapers need Android 14+)
-- Speed, 30/60 fps cap, battery saver, light/dark theme
+- Speed, 30/60/max fps cap, battery saver, light/dark theme
 - New wallpapers come from the catalog in this repository, with no app update needed
 - No ads, no tracking. Permissions: internet, plus "install apps" for the built-in updater
 
@@ -23,23 +25,32 @@ Kotlin, Jetpack Compose, Material 3. Android 8.0 (API 26) and newer.
 
 To update later, open **Settings → Check** in the app (it also checks by itself on start). When a newer build exists, tap **Update**; the app downloads it and Android asks you to confirm the install. Your downloads and settings are kept. Installing a newer APK by hand works too.
 
-> **This repository has to be public for the online parts to work.** While it is private, GitHub answers the app with "404 not found", so the app shows a "catalog wasn't found" notice and the updater can't see releases. All 50 wallpapers are built into the APK, so the app is fully usable anyway; what you lose is new wallpapers arriving without an update, and in-app updates. To fix it: repository **Settings → General → Danger Zone → Change repository visibility → Public**. See [Hosting](#hosting-the-catalog).
+> **This repository has to be public for the online parts to work.** While it is private, GitHub answers the app with "404 not found", so the app shows a "catalog wasn't found" notice and the updater can't see releases. All 68 wallpapers are built into the APK, so the app is fully usable anyway; what you lose is new wallpapers arriving without an update, and in-app updates. To fix it: repository **Settings → General → Danger Zone → Change repository visibility → Public**. See [Hosting](#hosting-the-catalog).
 
 ## Using the app
 
 | | |
 |---|---|
-| **Browse** | All wallpapers grouped by category. Pull down to refresh the catalog. |
-| **A wallpaper** | Full-screen live preview. Touch the preview to play with it; the eye button hides the panel. The **React to touch** switch turns touch reactions off for just this wallpaper. **Download** saves it for offline use, **Set as Wallpaper** asks Home / Lock / Both and then opens Android's own preview, where you tap **Set wallpaper**. |
-| **Customize** | On a wallpaper's screen. Turn touch reactions off, change its four colours, speed, the sliders specific to that wallpaper (zoom, density, amount…), brightness, contrast, saturation, dark corners and sharpness. Changes are saved per wallpaper and apply live, including to the wallpaper already on your home screen. **Reset** puts it back as designed. |
+| **Browse** | All wallpapers grouped by category. **Surprise me** opens a random one; **Favourites** shows only the ones you gave a heart. Pull down to refresh the catalog. |
+| **A wallpaper** | Full-screen live preview. Touch the preview to play with it; the eye button hides the panel and the heart adds it to your favourites. The **React to touch** switch turns touch reactions off for just this wallpaper. **Download** saves it for offline use, **Set as Wallpaper** asks Home / Lock / Both and then opens Android's own preview, where you tap **Set wallpaper**. |
+| **Customize** | On a wallpaper's screen. Turn touch reactions off, change its four colours (one by one, **Shuffle colours** for a new random palette, or **Shift all colours** to turn the whole picture around the colour wheel), speed, the sliders specific to that wallpaper (zoom, density, amount…), brightness, contrast, saturation, dark corners and sharpness. Changes are saved per wallpaper and apply live, including to the wallpaper already on your home screen. **Reset** puts it back as designed. |
 | **My Wallpapers** | Everything stored on the phone (built-in and downloaded), with delete. |
-| **Settings** | App updates, touch reactions on/off for all wallpapers, animation speed, frame rate limit, battery saver, live previews in lists, theme. |
+| **Settings** | Change wallpaper automatically (every 15 minutes to daily, from all wallpapers or only favourites), double-tap an empty spot of the home screen to change, dim wallpapers and dim more at night, app updates, touch reactions on/off for all wallpapers, animation speed, frame rate limit, battery saver, live previews in lists, theme. |
 
 The wallpaper only draws while it is actually visible. It stops when the screen is off or an app covers it. With battery saver on (the default) it also freezes at 15% battery or when Android's Battery Saver is active.
 
+## Android Auto
+
+The phone app has an Android Auto part. On the car screen it shows your favourites and the six categories as tiles; open one, tap a wallpaper, and the phone's home and lock screen switch to it. **Surprise me** picks a random one.
+
+- It changes the **phone's** wallpaper. Android has no way for an app to change the background of the Android Auto screen itself.
+- Wallpaper Selector has to be the phone's live wallpaper already (set any wallpaper once in the phone app).
+- Because the app is installed by hand and not from the Play Store, Android Auto hides it until you allow that: on the phone open **Settings → Connected devices → Android Auto**, scroll to **Version** and tap it ten times to turn on developer settings, then open the three-dot menu → **Developer settings** → turn on **Unknown sources**. Reconnect the phone to the car; Wallpaper Selector then appears in the car's app list.
+- The car decides how many tiles fit on a screen (six on most cars), so long groups are split into pages with a **More** button.
+
 ## Windows and Mac
 
-The `desktop/` folder is a desktop version of the app. It draws the same 50 wallpapers behind your desktop icons, on every monitor.
+The `desktop/` folder is a desktop version of the app. It draws the same 68 wallpapers behind your desktop icons, on every monitor.
 
 **Install**
 
@@ -56,8 +67,8 @@ The `desktop/` folder is a desktop version of the app. It draws the same 50 wall
 
 - Pick a wallpaper in the window and click **Set as wallpaper** (or double-click its card). It appears behind the desktop icons at once.
 - **React to the mouse** on each wallpaper turns its mouse reactions off; **Settings** has the same switch for all wallpapers. On the desktop the mouse pointer plays the part of your finger.
-- **Customize** is the same as on the phone: four colours, speed, the wallpaper's own sliders, brightness, contrast, saturation, dark corners and sharpness.
-- **Settings:** wallpaper on/off, animation speed, 30/60 fps, freeze on battery, start with the computer, check for updates (opens the download page when there is a newer build).
+- **Customize** is the same as on the phone: four colours, shuffle and shift colours, speed, the wallpaper's own sliders, brightness, contrast, saturation, dark corners and sharpness. The heart adds a wallpaper to your favourites.
+- **Settings:** change wallpaper automatically, a keyboard shortcut for a random wallpaper (Ctrl+Alt+N, on a Mac Cmd+Option+N), dimming and night dimming, wallpaper on/off, animation speed, 30/60 fps, freeze on battery, start with the computer, check for updates (opens the download page when there is a newer build).
 - Closing the window leaves the wallpaper running. The icon in the system tray (Windows) or menu bar (Mac) opens the window again, switches to the next wallpaper, or quits.
 
 The desktop app has every wallpaper built in and doesn't download from the catalog. It is built with Electron, so the download is about 100 MB.
@@ -110,7 +121,7 @@ catalog/wallpapers/my-wallpaper/
    | `parameters` | Any numbers you like. `"scale": 1.6` becomes `uniform float u_scale;` in the shader. Each one gets a slider on the Customize screen. |
    | `controls` | Optional. The slider's label and range for a parameter. Without it the slider is named after the parameter and runs from a quarter to 2.5 times the value. |
 
-3. **Write `shader.frag`.** The app adds a header in front of your file (see `app/src/main/assets/shader_header.glsl`), so you only write `main()` and whatever helpers you need. After your `main()` the app applies the user's brightness, contrast, saturation and vignette settings (`shader_footer.glsl`); you don't have to do anything for those, or for the touch on/off switch, colours and speed. The header gives you:
+3. **Write `shader.frag`.** The app adds a header in front of your file (see `app/src/main/assets/shader_header.glsl`), so you only write `main()` and whatever helpers you need. After your `main()` the app applies the user's hue shift, brightness, contrast, saturation, vignette and dimming settings (`shader_footer.glsl`); you don't have to do anything for those, or for the touch on/off switch, colours and speed. The header gives you:
 
    | Name | What it is |
    |---|---|
@@ -194,7 +205,7 @@ The signed APK is written to `app/build/outputs/apk/release/app-release.apk`. Wi
 
 ## Automatic builds
 
-`.github/workflows/build.yml` runs on every push. It builds the signed release APK on Linux, the Windows installer on Windows and the Mac disk images on macOS, and creates a GitHub Release named `v1.0.<build number>` with all of them attached. Each desktop build is started once on the build machine as a self-test: every wallpaper has to compile, frames have to be drawn, and the wallpaper has to be found on a screenshot of the machine's real desktop (`desktop/src/smoke.js`). If a desktop build fails, the release is still made with the APK. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
+`.github/workflows/build.yml` runs on every push. It runs the Android Auto screen tests and builds the signed release APK on Linux, the Windows installer on Windows and the Mac disk images on macOS, and creates a GitHub Release named `v1.0.<build number>` with all of them attached. Each desktop build is started once on the build machine as a self-test: every wallpaper has to compile, frames have to be drawn, and the wallpaper has to be found on a screenshot of the machine's real desktop (`desktop/src/smoke.js`). If a desktop build fails, the release is still made with the APK. Pushes to the default branch become the **latest** release; other branches are published as pre-releases. Each build has a higher version code than the one before, so it installs as an update.
 
 ## Signing
 
@@ -215,10 +226,11 @@ app/src/main/java/.../wallpaperselector/
   data/      catalog models, downloads and storage, settings, per-wallpaper customisation, updater
   gl/        EGL setup, the shader renderer, the vsync-driven render thread, touch tracking
   service/   LiveWallpaperService (the live wallpaper itself)
+  car/       the Android Auto screens
   ui/        Compose screens, theme, the live preview view
 app/src/main/assets/
   shader_header.glsl    uniforms and helpers shared by every wallpaper
-  shader_footer.glsl    applies the user's brightness/contrast/saturation/vignette
+  shader_footer.glsl    applies the user's hue shift/brightness/contrast/saturation/vignette/dimming
   wallpapers/           the bundled wallpapers (copied here by tools/build_catalog.py)
 catalog/
   catalog.json          generated list of all wallpapers
